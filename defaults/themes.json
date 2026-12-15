@@ -1,0 +1,1204 @@
+{
+  "themes": {
+    "gruvbox-dark": {
+      "id": "gruvbox-dark",
+      "name": "Gruvbox Dark",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#282828",
+        "layer1": "#343330",
+        "layer2": "#3f3d39",
+        "border": "#4b4841",
+        "onLayer0": "#ebdbb2",
+        "onLayer1": "#ebdbb2",
+        "subtext": "#a79c82",
+        "primary": "#689d6a",
+        "secondary": "#b16286"
+      },
+      "terminal": {
+        "background": "#282828",
+        "foreground": "#ebdbb2",
+        "cursor": "#ebdbb2",
+        "palette": [
+          "#282828",
+          "#cc241d",
+          "#98971a",
+          "#d79921",
+          "#458588",
+          "#b16286",
+          "#689d6a",
+          "#a89984",
+          "#928374",
+          "#fb4934",
+          "#b8bb26",
+          "#fabd2f",
+          "#83a598",
+          "#d3869b",
+          "#8ec07c",
+          "#ebdbb2"
+        ]
+      }
+    },
+    "gruvbox-material": {
+      "id": "gruvbox-material",
+      "name": "Gruvbox Material",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#1d2021",
+        "layer1": "#282928",
+        "layer2": "#33332f",
+        "border": "#3e3c36",
+        "onLayer0": "#d4be98",
+        "onLayer1": "#d4be98",
+        "subtext": "#94876e",
+        "primary": "#6da3ec",
+        "secondary": "#fd9bc1"
+      },
+      "terminal": {
+        "background": "#1d2021",
+        "foreground": "#d4be98",
+        "cursor": "#ffffff",
+        "palette": [
+          "#141617",
+          "#ea6926",
+          "#c1d041",
+          "#eecf75",
+          "#6da3ec",
+          "#fd9bc1",
+          "#fe9d6e",
+          "#ffffff",
+          "#4c4c4c",
+          "#d3573b",
+          "#c1d041",
+          "#eecf75",
+          "#2c86ff",
+          "#fd9bc1",
+          "#92a5df",
+          "#ffffff"
+        ]
+      }
+    },
+    "gruvbox-light": {
+      "id": "gruvbox-light",
+      "name": "Gruvbox Light",
+      "variant": "light",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#fbf1c7",
+        "layer1": "#f3eac1",
+        "layer2": "#ece2bb",
+        "border": "#e0d7b3",
+        "onLayer0": "#3c3836",
+        "onLayer1": "#3c3836",
+        "subtext": "#7f7969",
+        "primary": "#076678",
+        "secondary": "#b16286"
+      },
+      "terminal": {
+        "background": "#fbf1c7",
+        "foreground": "#3c3836",
+        "cursor": "#3c3836",
+        "palette": [
+          "#fbf1c7",
+          "#cc241d",
+          "#98971a",
+          "#d79921",
+          "#458588",
+          "#b16286",
+          "#689d6a",
+          "#7c6f64",
+          "#928374",
+          "#9d0006",
+          "#79740e",
+          "#b57614",
+          "#076678",
+          "#8f3f71",
+          "#427b58",
+          "#3c3836"
+        ]
+      }
+    },
+    "catppuccin-mocha": {
+      "id": "catppuccin-mocha",
+      "name": "Catppuccin Mocha",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#1e1e2e",
+        "layer1": "#28293a",
+        "layer2": "#333446",
+        "border": "#3e3f52",
+        "onLayer0": "#cdd6f4",
+        "onLayer1": "#cdd6f4",
+        "subtext": "#9096af",
+        "primary": "#89b4fa",
+        "secondary": "#f5c2e7"
+      },
+      "terminal": {
+        "background": "#1e1e2e",
+        "foreground": "#cdd6f4",
+        "cursor": "#f5e0dc",
+        "palette": [
+          "#45475a",
+          "#f38ba8",
+          "#a6e3a1",
+          "#f9e2af",
+          "#89b4fa",
+          "#f5c2e7",
+          "#94e2d5",
+          "#a6adc8",
+          "#585b70",
+          "#f37799",
+          "#89d88b",
+          "#ebd391",
+          "#74a8fc",
+          "#f2aede",
+          "#6bd7ca",
+          "#bac2de"
+        ]
+      }
+    },
+    "catppuccin-macchiato": {
+      "id": "catppuccin-macchiato",
+      "name": "Catppuccin Macchiato",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#24273a",
+        "layer1": "#2e3145",
+        "layer2": "#383c50",
+        "border": "#42465c",
+        "onLayer0": "#cad3f5",
+        "onLayer1": "#cad3f5",
+        "subtext": "#9097b4",
+        "primary": "#8aadf4",
+        "secondary": "#f5bde6"
+      },
+      "terminal": {
+        "background": "#24273a",
+        "foreground": "#cad3f5",
+        "cursor": "#f4dbd6",
+        "palette": [
+          "#494d64",
+          "#ed8796",
+          "#a6da95",
+          "#eed49f",
+          "#8aadf4",
+          "#f5bde6",
+          "#8bd5ca",
+          "#a5adcb",
+          "#5b6078",
+          "#ec7486",
+          "#8ccf7f",
+          "#e1c682",
+          "#78a1f6",
+          "#f2a9dd",
+          "#63cbc0",
+          "#b8c0e0"
+        ]
+      }
+    },
+    "catppuccin-frappe": {
+      "id": "catppuccin-frappe",
+      "name": "Catppuccin Frappe",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#303446",
+        "layer1": "#393d50",
+        "layer2": "#42475b",
+        "border": "#4b5066",
+        "onLayer0": "#c6d0f5",
+        "onLayer1": "#c6d0f5",
+        "subtext": "#9299b8",
+        "primary": "#8caaee",
+        "secondary": "#f4b8e4"
+      },
+      "terminal": {
+        "background": "#303446",
+        "foreground": "#c6d0f5",
+        "cursor": "#f2d5cf",
+        "palette": [
+          "#51576d",
+          "#e78284",
+          "#a6d189",
+          "#e5c890",
+          "#8caaee",
+          "#f4b8e4",
+          "#81c8be",
+          "#a5adce",
+          "#626880",
+          "#e67172",
+          "#8ec772",
+          "#d9ba73",
+          "#7b9ef0",
+          "#f2a4db",
+          "#5abfb5",
+          "#b5bfe2"
+        ]
+      }
+    },
+    "catppuccin-latte": {
+      "id": "catppuccin-latte",
+      "name": "Catppuccin Latte",
+      "variant": "light",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#eff1f5",
+        "layer1": "#e8ebef",
+        "layer2": "#e2e4ea",
+        "border": "#d8dae1",
+        "onLayer0": "#4c4f69",
+        "onLayer1": "#4c4f69",
+        "subtext": "#85889a",
+        "primary": "#1e66f5",
+        "secondary": "#ea76cb"
+      },
+      "terminal": {
+        "background": "#eff1f5",
+        "foreground": "#4c4f69",
+        "cursor": "#dc8a78",
+        "palette": [
+          "#5c5f77",
+          "#d20f39",
+          "#40a02b",
+          "#df8e1d",
+          "#1e66f5",
+          "#ea76cb",
+          "#179299",
+          "#acb0be",
+          "#6c6f85",
+          "#de293e",
+          "#49af3d",
+          "#eea02d",
+          "#456eff",
+          "#fe85d8",
+          "#2d9fa8",
+          "#bcc0cc"
+        ]
+      }
+    },
+    "tokyo-night": {
+      "id": "tokyo-night",
+      "name": "Tokyo Night Dark",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#1a1b26",
+        "layer1": "#232431",
+        "layer2": "#2b2d3b",
+        "border": "#343646",
+        "onLayer0": "#a9b1d6",
+        "onLayer1": "#a9b1d6",
+        "subtext": "#777c98",
+        "primary": "#2ac3de",
+        "secondary": "#bb9af7"
+      },
+      "terminal": {
+        "background": "#1a1b26",
+        "foreground": "#a9b1d6",
+        "cursor": "#a9b1d6",
+        "palette": [
+          "#1a1b26",
+          "#c0caf5",
+          "#9ece6a",
+          "#0db9d7",
+          "#2ac3de",
+          "#bb9af7",
+          "#b4f9f8",
+          "#a9b1d6",
+          "#444b6a",
+          "#ff7a93",
+          "#73daca",
+          "#ff9e64",
+          "#89ddff",
+          "#bb9af7",
+          "#7dcfff",
+          "#d5d6db"
+        ]
+      }
+    },
+    "tokyo-night-light": {
+      "id": "tokyo-night-light",
+      "name": "Tokyo Night Light",
+      "variant": "light",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#d5d6db",
+        "layer1": "#d0d1d7",
+        "layer2": "#cbccd2",
+        "border": "#c3c5cc",
+        "onLayer0": "#565a6e",
+        "onLayer1": "#565a6e",
+        "subtext": "#828594",
+        "primary": "#34548a",
+        "secondary": "#5a4a78"
+      },
+      "terminal": {
+        "background": "#d5d6db",
+        "foreground": "#565a6e",
+        "cursor": "#565a6e",
+        "palette": [
+          "#0f0f14",
+          "#8c4351",
+          "#485e30",
+          "#8f5e15",
+          "#34548a",
+          "#5a4a78",
+          "#0f4b6e",
+          "#343b58",
+          "#9699a3",
+          "#8c4351",
+          "#485e30",
+          "#8f5e15",
+          "#34548a",
+          "#5a4a78",
+          "#0f4b6e",
+          "#343b58"
+        ]
+      }
+    },
+    "nord": {
+      "id": "nord",
+      "name": "Nord",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#2e3440",
+        "layer1": "#383e4a",
+        "layer2": "#424854",
+        "border": "#4d535e",
+        "onLayer0": "#d8dee9",
+        "onLayer1": "#d8dee9",
+        "subtext": "#9ca2ae",
+        "primary": "#81a1c1",
+        "secondary": "#b48ead"
+      },
+      "terminal": {
+        "background": "#2e3440",
+        "foreground": "#d8dee9",
+        "cursor": "#eceff4",
+        "palette": [
+          "#3b4252",
+          "#bf616a",
+          "#a3be8c",
+          "#ebcb8b",
+          "#81a1c1",
+          "#b48ead",
+          "#88c0d0",
+          "#e5e9f0",
+          "#4c566a",
+          "#bf616a",
+          "#a3be8c",
+          "#ebcb8b",
+          "#81a1c1",
+          "#b48ead",
+          "#8fbcbb",
+          "#eceff4"
+        ]
+      }
+    },
+    "dracula": {
+      "id": "dracula",
+      "name": "Dracula",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#282a36",
+        "layer1": "#343641",
+        "layer2": "#41434d",
+        "border": "#4d4f58",
+        "onLayer0": "#f8f8f2",
+        "onLayer1": "#f8f8f2",
+        "subtext": "#afb0b0",
+        "primary": "#bd93f9",
+        "secondary": "#ff79c6"
+      },
+      "terminal": {
+        "background": "#282a36",
+        "foreground": "#f8f8f2",
+        "cursor": "#f8f8f2",
+        "palette": [
+          "#21222c",
+          "#ff5555",
+          "#50fa7b",
+          "#f1fa8c",
+          "#bd93f9",
+          "#ff79c6",
+          "#8be9fd",
+          "#f8f8f2",
+          "#6272a4",
+          "#ff6e6e",
+          "#69ff94",
+          "#ffffa5",
+          "#d6acff",
+          "#ff92df",
+          "#a4ffff",
+          "#ffffff"
+        ]
+      }
+    },
+    "everforest-dark": {
+      "id": "everforest-dark",
+      "name": "Everforest Dark Hard",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#1e2326",
+        "layer1": "#292d2e",
+        "layer2": "#343736",
+        "border": "#3f403e",
+        "onLayer0": "#d3c6aa",
+        "onLayer1": "#d3c6aa",
+        "subtext": "#948d7c",
+        "primary": "#7fbbb3",
+        "secondary": "#d699b6"
+      },
+      "terminal": {
+        "background": "#1e2326",
+        "foreground": "#d3c6aa",
+        "cursor": "#e69875",
+        "palette": [
+          "#7a8478",
+          "#e67e80",
+          "#a7c080",
+          "#dbbc7f",
+          "#7fbbb3",
+          "#d699b6",
+          "#83c092",
+          "#f2efdf",
+          "#a6b0a0",
+          "#f85552",
+          "#8da101",
+          "#dfa000",
+          "#3a94c5",
+          "#df69ba",
+          "#35a77c",
+          "#fffbef"
+        ]
+      }
+    },
+    "everforest-light": {
+      "id": "everforest-light",
+      "name": "Everforest Light Medium",
+      "variant": "light",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#fdf6e3",
+        "layer1": "#f7f0de",
+        "layer2": "#f0ebda",
+        "border": "#e6e2d3",
+        "onLayer0": "#5c6a72",
+        "onLayer1": "#5c6a72",
+        "subtext": "#949b9a",
+        "primary": "#3a94c5",
+        "secondary": "#df69ba"
+      },
+      "terminal": {
+        "background": "#fdf6e3",
+        "foreground": "#5c6a72",
+        "cursor": "#5c6a72",
+        "palette": [
+          "#5c6a72",
+          "#f85552",
+          "#8da101",
+          "#dfa000",
+          "#3a94c5",
+          "#df69ba",
+          "#35a77c",
+          "#dfddc8",
+          "#343f44",
+          "#e67e80",
+          "#a7c080",
+          "#dbbc7f",
+          "#7fbbb3",
+          "#d699b6",
+          "#83c092",
+          "#d3c6aa"
+        ]
+      }
+    },
+    "kanagawa": {
+      "id": "kanagawa",
+      "name": "Kanagawa",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#1f1f28",
+        "layer1": "#2a2a31",
+        "layer2": "#36353a",
+        "border": "#414042",
+        "onLayer0": "#dcd7ba",
+        "onLayer1": "#dcd7ba",
+        "subtext": "#9a9787",
+        "primary": "#7e9cd8",
+        "secondary": "#957fb8"
+      },
+      "terminal": {
+        "background": "#1f1f28",
+        "foreground": "#dcd7ba",
+        "cursor": "#dcd7ba",
+        "palette": [
+          "#1f1f28",
+          "#c34043",
+          "#76946a",
+          "#c0a36e",
+          "#7e9cd8",
+          "#957fb8",
+          "#6a9589",
+          "#dcd7ba",
+          "#54546d",
+          "#c34043",
+          "#76946a",
+          "#c0a36e",
+          "#7e9cd8",
+          "#957fb8",
+          "#6a9589",
+          "#717c7c"
+        ]
+      }
+    },
+    "kanagawa-dragon": {
+      "id": "kanagawa-dragon",
+      "name": "Kanagawa Dragon",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#181616",
+        "layer1": "#222120",
+        "layer2": "#2d2b2b",
+        "border": "#373636",
+        "onLayer0": "#c5c9c5",
+        "onLayer1": "#c5c9c5",
+        "subtext": "#888a88",
+        "primary": "#8ba4b0",
+        "secondary": "#a292a3"
+      },
+      "terminal": {
+        "background": "#181616",
+        "foreground": "#c5c9c5",
+        "cursor": "#c8c093",
+        "palette": [
+          "#0d0c0c",
+          "#c4746e",
+          "#8a9a7b",
+          "#c4b28a",
+          "#8ba4b0",
+          "#a292a3",
+          "#8ea4a2",
+          "#c8c093",
+          "#a6a69c",
+          "#e46876",
+          "#87a987",
+          "#e6c384",
+          "#7fb4ca",
+          "#938aa9",
+          "#7aa89f",
+          "#c5c9c5"
+        ]
+      }
+    },
+    "rose-pine": {
+      "id": "rose-pine",
+      "name": "Rose Pine",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#191724",
+        "layer1": "#252330",
+        "layer2": "#312f3d",
+        "border": "#3d3b49",
+        "onLayer0": "#e0def4",
+        "onLayer1": "#e0def4",
+        "subtext": "#9a98ab",
+        "primary": "#9ccfd8",
+        "secondary": "#c4a7e7"
+      },
+      "terminal": {
+        "background": "#191724",
+        "foreground": "#e0def4",
+        "cursor": "#e0def4",
+        "palette": [
+          "#26233a",
+          "#eb6f92",
+          "#31748f",
+          "#f6c177",
+          "#9ccfd8",
+          "#c4a7e7",
+          "#ebbcba",
+          "#e0def4",
+          "#6e6a86",
+          "#eb6f92",
+          "#31748f",
+          "#f6c177",
+          "#9ccfd8",
+          "#c4a7e7",
+          "#ebbcba",
+          "#e0def4"
+        ]
+      }
+    },
+    "rose-pine-moon": {
+      "id": "rose-pine-moon",
+      "name": "Rose Pine Moon",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#232136",
+        "layer1": "#2e2c41",
+        "layer2": "#3a384d",
+        "border": "#454358",
+        "onLayer0": "#e0def4",
+        "onLayer1": "#e0def4",
+        "subtext": "#9e9cb2",
+        "primary": "#9ccfd8",
+        "secondary": "#c4a7e7"
+      },
+      "terminal": {
+        "background": "#232136",
+        "foreground": "#e0def4",
+        "cursor": "#e0def4",
+        "palette": [
+          "#393552",
+          "#eb6f92",
+          "#3e8fb0",
+          "#f6c177",
+          "#9ccfd8",
+          "#c4a7e7",
+          "#ea9a97",
+          "#e0def4",
+          "#6e6a86",
+          "#eb6f92",
+          "#3e8fb0",
+          "#f6c177",
+          "#9ccfd8",
+          "#c4a7e7",
+          "#ea9a97",
+          "#e0def4"
+        ]
+      }
+    },
+    "rose-pine-dawn": {
+      "id": "rose-pine-dawn",
+      "name": "Rose Pine Dawn",
+      "variant": "light",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#faf4ed",
+        "layer1": "#f3eee8",
+        "layer2": "#ede7e4",
+        "border": "#e3dddd",
+        "onLayer0": "#575279",
+        "onLayer1": "#575279",
+        "subtext": "#908ba2",
+        "primary": "#286983",
+        "secondary": "#907aa9"
+      },
+      "terminal": {
+        "background": "#faf4ed",
+        "foreground": "#575279",
+        "cursor": "#575279",
+        "palette": [
+          "#f2e9e1",
+          "#b4637a",
+          "#286983",
+          "#ea9d34",
+          "#56949f",
+          "#907aa9",
+          "#d7827e",
+          "#575279",
+          "#9893a5",
+          "#b4637a",
+          "#286983",
+          "#ea9d34",
+          "#56949f",
+          "#907aa9",
+          "#d7827e",
+          "#575279"
+        ]
+      }
+    },
+    "one-dark": {
+      "id": "one-dark",
+      "name": "Atom One Dark",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#21252b",
+        "layer1": "#292d34",
+        "layer2": "#32363d",
+        "border": "#3a3e46",
+        "onLayer0": "#abb2bf",
+        "onLayer1": "#abb2bf",
+        "subtext": "#7b818b",
+        "primary": "#61afef",
+        "secondary": "#c678dd"
+      },
+      "terminal": {
+        "background": "#21252b",
+        "foreground": "#abb2bf",
+        "cursor": "#abb2bf",
+        "palette": [
+          "#21252b",
+          "#e06c75",
+          "#98c379",
+          "#e5c07b",
+          "#61afef",
+          "#c678dd",
+          "#56b6c2",
+          "#abb2bf",
+          "#767676",
+          "#e06c75",
+          "#98c379",
+          "#e5c07b",
+          "#61afef",
+          "#c678dd",
+          "#56b6c2",
+          "#abb2bf"
+        ]
+      }
+    },
+    "one-light": {
+      "id": "one-light",
+      "name": "One Light",
+      "variant": "light",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#f8f8f8",
+        "layer1": "#f0f0f0",
+        "layer2": "#e8e8e8",
+        "border": "#dbdbdc",
+        "onLayer0": "#2a2b32",
+        "onLayer1": "#2a2b32",
+        "subtext": "#727377",
+        "primary": "#315eee",
+        "secondary": "#930092"
+      },
+      "terminal": {
+        "background": "#f8f8f8",
+        "foreground": "#2a2b32",
+        "cursor": "#2a2b32",
+        "palette": [
+          "#000000",
+          "#da3e39",
+          "#41933e",
+          "#855504",
+          "#315eee",
+          "#930092",
+          "#0e6fad",
+          "#8e8f96",
+          "#2a2b32",
+          "#da3e39",
+          "#41933e",
+          "#855504",
+          "#315eee",
+          "#930092",
+          "#0e6fad",
+          "#fffefe"
+        ]
+      }
+    },
+    "solarized-dark": {
+      "id": "solarized-dark",
+      "name": "Solarized Dark",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#001e27",
+        "layer1": "#07242d",
+        "layer2": "#0d2a32",
+        "border": "#143038",
+        "onLayer0": "#708284",
+        "onLayer1": "#708284",
+        "subtext": "#495f63",
+        "primary": "#259286",
+        "secondary": "#c61c6f"
+      },
+      "terminal": {
+        "background": "#001e27",
+        "foreground": "#708284",
+        "cursor": "#708284",
+        "palette": [
+          "#002831",
+          "#d11c24",
+          "#738a05",
+          "#a57706",
+          "#2176c7",
+          "#c61c6f",
+          "#259286",
+          "#eae3cb",
+          "#001e27",
+          "#bd3613",
+          "#475b62",
+          "#536870",
+          "#708284",
+          "#5956ba",
+          "#819090",
+          "#fcf4dc"
+        ]
+      }
+    },
+    "solarized-light": {
+      "id": "solarized-light",
+      "name": "Solarized Light",
+      "variant": "light",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#fcf4dc",
+        "layer1": "#f5eed8",
+        "layer2": "#eee9d3",
+        "border": "#e4e0cd",
+        "onLayer0": "#536870",
+        "onLayer1": "#536870",
+        "subtext": "#8e9996",
+        "primary": "#c61c6f",
+        "secondary": "#738a05"
+      },
+      "terminal": {
+        "background": "#fcf4dc",
+        "foreground": "#536870",
+        "cursor": "#536870",
+        "palette": [
+          "#002831",
+          "#d11c24",
+          "#738a05",
+          "#a57706",
+          "#2176c7",
+          "#c61c6f",
+          "#259286",
+          "#eae3cb",
+          "#001e27",
+          "#bd3613",
+          "#475b62",
+          "#536870",
+          "#708284",
+          "#5956ba",
+          "#819090",
+          "#fcf4dc"
+        ]
+      }
+    },
+    "monokai-pro": {
+      "id": "monokai-pro",
+      "name": "Monokai Pro",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#2d2a2e",
+        "layer1": "#39373a",
+        "layer2": "#464346",
+        "border": "#525053",
+        "onLayer0": "#fcfcfa",
+        "onLayer1": "#fcfcfa",
+        "subtext": "#b4b2b3",
+        "primary": "#fc9867",
+        "secondary": "#ab9df2"
+      },
+      "terminal": {
+        "background": "#2d2a2e",
+        "foreground": "#fcfcfa",
+        "cursor": "#c1c0c0",
+        "palette": [
+          "#2d2a2e",
+          "#ff6188",
+          "#a9dc76",
+          "#ffd866",
+          "#fc9867",
+          "#ab9df2",
+          "#78dce8",
+          "#fcfcfa",
+          "#727072",
+          "#ff6188",
+          "#a9dc76",
+          "#ffd866",
+          "#fc9867",
+          "#ab9df2",
+          "#78dce8",
+          "#fcfcfa"
+        ]
+      }
+    },
+    "ayu-dark": {
+      "id": "ayu-dark",
+      "name": "Ayu Dark",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#0a0e14",
+        "layer1": "#14181d",
+        "layer2": "#1e2226",
+        "border": "#282b30",
+        "onLayer0": "#b3b1ad",
+        "onLayer1": "#b3b1ad",
+        "subtext": "#787877",
+        "primary": "#59c2ff",
+        "secondary": "#ffee99"
+      },
+      "terminal": {
+        "background": "#0a0e14",
+        "foreground": "#b3b1ad",
+        "cursor": "#e6b450",
+        "palette": [
+          "#0a0e14",
+          "#ff3333",
+          "#c2d94c",
+          "#ff8f40",
+          "#59c2ff",
+          "#ffee99",
+          "#95e6cb",
+          "#b3b1ad",
+          "#4d5566",
+          "#ff3333",
+          "#c2d94c",
+          "#ff8f40",
+          "#59c2ff",
+          "#ffee99",
+          "#95e6cb",
+          "#b3b1ad"
+        ]
+      }
+    },
+    "ayu-mirage": {
+      "id": "ayu-mirage",
+      "name": "Ayu Mirage",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#1f2430",
+        "layer1": "#292e39",
+        "layer2": "#343842",
+        "border": "#3e424a",
+        "onLayer0": "#cccac2",
+        "onLayer1": "#cccac2",
+        "subtext": "#8f908f",
+        "primary": "#6dcbfa",
+        "secondary": "#dabafa"
+      },
+      "terminal": {
+        "background": "#1f2430",
+        "foreground": "#cccac2",
+        "cursor": "#ffcc66",
+        "palette": [
+          "#171b24",
+          "#ed8274",
+          "#87d96c",
+          "#facc6e",
+          "#6dcbfa",
+          "#dabafa",
+          "#90e1c6",
+          "#c7c7c7",
+          "#686868",
+          "#f28779",
+          "#d5ff80",
+          "#ffd173",
+          "#73d0ff",
+          "#dfbfff",
+          "#95e6cb",
+          "#ffffff"
+        ]
+      }
+    },
+    "night-owl": {
+      "id": "night-owl",
+      "name": "Night Owl",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#011627",
+        "layer1": "#0e2233",
+        "layer2": "#1b2e3f",
+        "border": "#273a4a",
+        "onLayer0": "#d6deeb",
+        "onLayer1": "#d6deeb",
+        "subtext": "#8b98a6",
+        "primary": "#82aaff",
+        "secondary": "#c792ea"
+      },
+      "terminal": {
+        "background": "#011627",
+        "foreground": "#d6deeb",
+        "cursor": "#7e57c2",
+        "palette": [
+          "#011627",
+          "#ef5350",
+          "#22da6e",
+          "#addb67",
+          "#82aaff",
+          "#c792ea",
+          "#21c7a8",
+          "#ffffff",
+          "#575656",
+          "#ef5350",
+          "#22da6e",
+          "#ffeb95",
+          "#82aaff",
+          "#c792ea",
+          "#7fdbca",
+          "#ffffff"
+        ]
+      }
+    },
+    "synthwave-84": {
+      "id": "synthwave-84",
+      "name": "Synthwave 84",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#262335",
+        "layer1": "#333041",
+        "layer2": "#403d4d",
+        "border": "#4d4b59",
+        "onLayer0": "#ffffff",
+        "onLayer1": "#ffffff",
+        "subtext": "#b3b2b8",
+        "primary": "#03edf9",
+        "secondary": "#ff7edb"
+      },
+      "terminal": {
+        "background": "#262335",
+        "foreground": "#ffffff",
+        "cursor": "#ffffff",
+        "palette": [
+          "#262335",
+          "#fe4450",
+          "#72f1b8",
+          "#f3e70f",
+          "#03edf9",
+          "#ff7edb",
+          "#03edf9",
+          "#ffffff",
+          "#614d85",
+          "#fe4450",
+          "#72f1b8",
+          "#fede5d",
+          "#03edf9",
+          "#ff7edb",
+          "#03edf9",
+          "#ffffff"
+        ]
+      }
+    },
+    "github-dark": {
+      "id": "github-dark",
+      "name": "GitHub Dark Default",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#0d1117",
+        "layer1": "#1a1e24",
+        "layer2": "#272b31",
+        "border": "#34393f",
+        "onLayer0": "#e6edf3",
+        "onLayer1": "#e6edf3",
+        "subtext": "#9aa0a6",
+        "primary": "#58a6ff",
+        "secondary": "#bc8cff"
+      },
+      "terminal": {
+        "background": "#0d1117",
+        "foreground": "#e6edf3",
+        "cursor": "#2f81f7",
+        "palette": [
+          "#484f58",
+          "#ff7b72",
+          "#3fb950",
+          "#d29922",
+          "#58a6ff",
+          "#bc8cff",
+          "#39c5cf",
+          "#b1bac4",
+          "#6e7681",
+          "#ffa198",
+          "#56d364",
+          "#e3b341",
+          "#79c0ff",
+          "#d2a8ff",
+          "#56d4dd",
+          "#ffffff"
+        ]
+      }
+    },
+    "oxocarbon-dark": {
+      "id": "oxocarbon-dark",
+      "name": "Oxocarbon Dark",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#161616",
+        "layer1": "#242424",
+        "layer2": "#323232",
+        "border": "#404040",
+        "onLayer0": "#ffffff",
+        "onLayer1": "#ffffff",
+        "subtext": "#adadad",
+        "primary": "#33b1ff",
+        "secondary": "#ff7eb6"
+      },
+      "terminal": {
+        "background": "#161616",
+        "foreground": "#ffffff",
+        "cursor": "#6f6f6f",
+        "palette": [
+          "#262626",
+          "#ee5396",
+          "#42be65",
+          "#ffe97b",
+          "#33b1ff",
+          "#ff7eb6",
+          "#3ddbd9",
+          "#dde1e6",
+          "#393939",
+          "#ee5396",
+          "#42be65",
+          "#ffe97b",
+          "#33b1ff",
+          "#ff7eb6",
+          "#3ddbd9",
+          "#ffffff"
+        ]
+      }
+    },
+    "vesper": {
+      "id": "vesper",
+      "name": "Vesper",
+      "variant": "dark",
+      "source": "gogh",
+      "ui": {
+        "layer0": "#101010",
+        "layer1": "#1e1e1e",
+        "layer2": "#2d2d2d",
+        "border": "#3b3b3b",
+        "onLayer0": "#ffffff",
+        "onLayer1": "#ffffff",
+        "subtext": "#ababab",
+        "primary": "#aca1cf",
+        "secondary": "#e29eca"
+      },
+      "terminal": {
+        "background": "#101010",
+        "foreground": "#ffffff",
+        "cursor": "#acb1ab",
+        "palette": [
+          "#101010",
+          "#f5a191",
+          "#90b99f",
+          "#e6b99d",
+          "#aca1cf",
+          "#e29eca",
+          "#ea83a5",
+          "#a0a0a0",
+          "#7e7e7e",
+          "#ff8080",
+          "#99ffe4",
+          "#ffc799",
+          "#b9aeda",
+          "#ecaad6",
+          "#f591b2",
+          "#ffffff"
+        ]
+      }
+    }
+  }
+}

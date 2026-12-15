@@ -1,0 +1,65 @@
+layout {
+    gaps 8
+    background-color "transparent"
+    center-focused-column "never"
+    always-center-single-column
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    default-column-width {
+        proportion 0.5
+    }
+
+    focus-ring {
+        off
+        width 1
+        active-color "#808080"
+        inactive-color "#505050"
+    }
+
+    border {
+        off
+        width 4
+        active-color "#707070"
+        inactive-color "#d0d0d0"
+        urgent-color "#cc4444"
+    }
+
+    shadow {
+        on
+        softness 30
+        spread 5
+        offset x=0 y=5
+        color "#0007"
+    }
+
+    default-column-display "normal"
+}
+
+overview {
+    zoom 0.6
+    workspace-shadow {
+        off
+    }
+}
+
+recent-windows {
+    open-delay-ms 120
+    debounce-ms 750
+
+    highlight {
+        active-color "#e5989bff"
+        urgent-color "#ffb4abff"
+        padding 18
+        corner-radius 14
+    }
+
+    previews {
+        max-height 520
+        max-scale 0.55
+    }
+}

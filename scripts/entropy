@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+QS_DIR="${ENTROPY_QS_DIR:-$REPO_ROOT/quickshell}"
+
+cmd="${1:-}"
+case "$cmd" in
+  ""|-h|--help|help)
+    cat <<'EOF'
+Usage: entropy <command> [args...]
+  run                         Start entropy-dots shell
+  settings [page]             Open standalone Settings window
+  theme [args...]             Run entropy-theme generator
+  terminal                    Launch terminal (foot)
+  browser                     Launch browser (zen-browser / xdg-open)
+  ipc <target> <fn> [args...] Call Quickshell IPC handler
+  <target> <fn> [args...]     Shorthand for `ipc`
+EOF
+    ;;
+  run)
+    shift
+    exec qs -p "$QS_DIR" "$@"
+    ;;
+  settings)
+    shift
+    if [ "${1:-}" != "" ]; then
+      export ENTROPY_SETTINGS_PAGE="$1"
+    fi
+    exec qs -p "$QS_DIR/settings.qml"
+    ;;
+  theme)
+    shift
+    exec "$SCRIPT_DIR/entropy-theme" "$@"
+    ;;
+  terminal)
+    exec foot
+    ;;
+  browser)
+    if command -v zen-browser >/dev/null 2>&1; then
+      exec zen-browser
+    fi
+    exec xdg-open "about:blank"
+    ;;
+  ipc)
+    shift
+    exec qs ipc -p "$QS_DIR" call "$@"
+    ;;
+  *)
+    exec qs ipc -p "$QS_DIR" call "$@"
+    ;;
+esac

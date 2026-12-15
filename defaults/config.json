@@ -1,0 +1,256 @@
+{
+  "appearance": {
+    "darkMode": true,
+    "matchWallpaper": true,
+    "preset": "gruvbox-dark",
+    "style": "material",
+    "fontFamily": "Google Sans Flex",
+    "monoFontFamily": "JetBrainsMono Nerd Font",
+    "uiScale": 1.0,
+    "roundingScale": 1.0,
+    "transparency": false,
+    "backgroundOpacity": 0.92,
+    "animations": true,
+    "animationSpeed": 1.0,
+    "blur": true,
+    "blurStrength": 70,
+    "scrimDim": 35,
+    "lowPower": false,
+    "applyTargets": true
+  },
+  "bar": {
+    "style": "classic",
+    "position": "top",
+    "autoHide": false,
+    "height": 38,
+    "margin": 8,
+    "screens": "",
+    "showClockSeconds": false,
+    "time12h": false,
+    "rightScrollAction": "volume",
+    "workspaces": {
+      "shown": 5,
+      "alwaysShowNumbers": true,
+      "dynamicCount": true,
+      "showAppIcons": false,
+      "perMonitor": true
+    },
+    "media": {
+      "alwaysVisible": false,
+      "maxWidth": 220
+    },
+    "resources": {
+      "showCpu": true,
+      "showRam": true,
+      "showTemp": false,
+      "showGpu": false
+    },
+    "tray": {
+      "show": true,
+      "monochrome": true,
+      "filterPassive": true
+    },
+    "pill": {
+      "restWidth": 220,
+      "restHeight": 36,
+      "expandedHeight": 76,
+      "toasts": true,
+      "osd": true,
+      "musicViz": false
+    },
+    "iris": {
+      "notchCurve": 100,
+      "shape": "auto",
+      "hoverExpand": true
+    }
+  },
+  "wallpaper": {
+    "folder": "",
+    "current": "",
+    "style": "skew",
+    "transitionType": "grow",
+    "transitionDurationMs": 600,
+    "multiMonitor": false,
+    "pauseOnBattery": true,
+    "backdropBlur": true,
+    "skew": {
+      "cardHeight": 360,
+      "sliceWidth": 110,
+      "expandedWidth": 520,
+      "skewExtent": 34
+    }
+  },
+  "panels": {
+    "overview": true,
+    "notifications": true,
+    "osd": true,
+    "tools": true,
+    "overviewScale": 0.17,
+    "overviewPreviews": false,
+    "overviewDim": 40,
+    "notificationTimeoutMs": 5000,
+    "notificationPosition": "topRight",
+    "osdTimeoutMs": 1600,
+    "altSwitcher": {
+      "enable": true,
+      "mostRecentFirst": true,
+      "showOverview": true
+    },
+    "clipboardLimit": 60
+  },
+  "widgets": {
+    "design": "individual",
+    "opacity": 0.72,
+    "showBorder": true,
+    "clock": { "enable": false },
+    "weather": { "enable": false },
+    "media": { "enable": false },
+    "systemMonitor": { "enable": false },
+    "calendar": { "enable": false },
+    "todo": { "enable": false },
+    "notes": { "enable": false },
+    "visualizer": { "enable": false }
+  },
+  "sidebars": {
+    "leftWidth": 360,
+    "rightWidth": 360,
+    "keepLoaded": false,
+    "showWindowsInLeft": true,
+    "screens": "",
+    "widgets": ["week", "media", "controls", "note"]
+  },
+  "shellLayout": {
+    "gapsOut": 8,
+    "marginTop": 8,
+    "marginBottom": 8,
+    "marginLeft": 10,
+    "marginRight": 10
+  },
+  "dock": {
+    "enable": true,
+    "style": "notch",
+    "position": "bottom",
+    "hoverToReveal": true,
+    "height": 58,
+    "iconSize": 28,
+    "monochromeIcons": false,
+    "separatePinnedFromRunning": true,
+    "showWindowDots": true,
+    "hoverPreview": true,
+    "pinned": ["org.gnome.Nautilus", "foot", "zen-browser"],
+    "screens": ""
+  },
+  "dashboard": {
+    "enable": true,
+    "density": "compact",
+    "widthRatio": 0.62,
+    "showHeader": true,
+    "showPowerButtons": true,
+    "keepLoaded": false,
+    "githubUsername": ""
+  },
+  "orbit": {
+    "enable": true,
+    "stageMode": "orbital",
+    "hotCornerEnable": true,
+    "hotCorner": "bottomRight",
+    "hotCornerDwellMs": 0,
+    "coreSizePercent": 48,
+    "satelliteSizePercent": 42,
+    "visibleWorkspaces": 5,
+    "showPreviews": true,
+    "showWorkspaceLabels": true,
+    "showWorkspaceWallpaper": true,
+    "scrollNavigation": true,
+    "scrollSwitchWorkspace": true,
+    "keyboardNavigation": true,
+    "closeOnSelect": true,
+    "backdropBlurEnable": true,
+    "scrimDim": 35
+  },
+  "workspaceStrip": {
+    "enable": false,
+    "edge": "left",
+    "autoHide": false,
+    "showNumbers": true,
+    "showAppIcons": false,
+    "width": 28
+  },
+  "system": {
+    "audio": {
+      "maxVolumePercent": 100,
+      "stepPercent": 5,
+      "earbangProtection": true
+    },
+    "battery": {
+      "lowWarning": 20,
+      "criticalWarning": 10,
+      "autoSuspend": false,
+      "suspendPercent": 5
+    },
+    "locale": {
+      "language": "en_US",
+      "tempUnit": "C"
+    },
+    "security": {
+      "lockBeforeSleep": true,
+      "unlockKeyring": true
+    },
+    "closeConfirm": {
+      "enable": false
+    }
+  },
+  "ai": {
+    "provider": "openai",
+    "model": "",
+    "endpoint": "",
+    "systemPrompt": "",
+    "temperature": 0.7,
+    "voiceInput": false
+  },
+  "services": {
+    "idle": {
+      "restMinutes": 0,
+      "screenOffMinutes": 10,
+      "lockMinutes": 15,
+      "suspendMinutes": 30,
+      "caffeine": false,
+      "separateBattery": false
+    },
+    "weather": {
+      "city": "",
+      "refreshMinutes": 30
+    },
+    "updates": {
+      "checkIntervalMinutes": 60
+    },
+    "screenTime": {
+      "enable": false
+    }
+  },
+  "tools": {
+    "recordingFolder": "~/Videos/Recordings",
+    "recordingFps": 60,
+    "recordingAudio": true,
+    "recordingMic": false,
+    "discordCompression": false,
+    "screenshotFolder": "~/Pictures/Screenshots",
+    "ocrLanguages": "eng",
+    "colorFormat": "hex"
+  },
+  "advanced": {
+    "colorStrength": 0.65,
+    "terminalSaturation": 0.75,
+    "targets": {
+      "foot": true,
+      "gtk": true,
+      "nvim": true,
+      "niri": true,
+      "fastfetch": true
+    }
+  },
+  "shortcuts": {
+    "showIcons": true,
+    "compact": false
+  }
+}

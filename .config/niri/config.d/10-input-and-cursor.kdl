@@ -1,0 +1,40 @@
+input {
+    keyboard {
+        xkb {
+            layout "us"
+        }
+        repeat-delay 250
+        repeat-rate 50
+    }
+
+    touchpad {
+        tap
+        tap-button-map "left-right-middle"
+        natural-scroll
+        dwt
+        drag-lock
+    }
+
+    mouse {
+        accel-profile "flat"
+        natural-scroll
+        accel-speed 0.00
+    }
+
+    mod-key "Super"
+    mod-key-nested "Alt"
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+gestures {
+    hot-corners {
+        // Orbit provides its own hot corner
+        off
+    }
+}
+
+cursor {
+    xcursor-theme "Breeze_Light"
+    xcursor-size 24
+    hide-when-typing
+}

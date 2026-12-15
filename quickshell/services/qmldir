@@ -1,0 +1,8 @@
+module qs.services
+singleton ThemeService 1.0 ThemeService.qml
+singleton Wallpapers 1.0 Wallpapers.qml
+singleton NiriService 1.0 NiriService.qml
+singleton Audio 1.0 Audio.qml
+singleton Notifications 1.0 Notifications.qml
+singleton Mpris 1.0 Mpris.qml
+singleton Battery 1.0 Battery.qml

@@ -1,0 +1,5 @@
+binds {
+    Mod+Alt+O repeat=false {
+        spawn-sh "/home/entropy/Work/ai-overview/toggle-ai-overview.sh"
+    }
+}

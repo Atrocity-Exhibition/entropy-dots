@@ -1,0 +1,10 @@
+// Clipboard history (cliphist)
+spawn-at-startup "bash" "-c" "wl-paste --type text --watch cliphist store &"
+spawn-at-startup "bash" "-c" "wl-paste --type image --watch cliphist store &"
+
+// Wallpaper daemon (awww) and entropy-dots shell
+spawn-at-startup "awww-daemon"
+spawn-at-startup "entropy" "run"
+
+// User autostart apps
+spawn-at-startup "gtk-launch" "com.onepassword.OnePassword"

@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Generate and apply entropy-dots theme palettes from Gogh presets or wallpapers."""
+
+from __future__ import annotations
+
+import argparse
+import colorsys
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+THEMES_PATH = ROOT / "defaults" / "themes.json"
+TEMPLATES_DIR = ROOT / "defaults" / "colors" / "templates"
+
+
+def _hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
+    h = hex_color.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def _rgb_to_hex(rgb: tuple[float, float, float]) -> str:
+    r, g, b = (max(0, min(255, int(round(c)))) for c in rgb)
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
+def _hsl_hex(h: float, s: float, l: float) -> str:
+    r, g, b = colorsys.hls_to_rgb(h % 1.0, max(0.0, min(1.0, l)), max(0.0, min(1.0, s)))
+    return _rgb_to_hex((r * 255, g * 255, b * 255))
+
+
+def _mix(c1: str, c2: str, t: float) -> str:
+    r1, g1, b1 = _hex_to_rgb(c1)
+    r2, g2, b2 = _hex_to_rgb(c2)
+    return _rgb_to_hex((r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t))
+
+
+def _ff_rgb(hex_color: str) -> str:
+    r, g, b = _hex_to_rgb(hex_color)
+    return f"38;2;{r};{g};{b}"
+
+
+def _extract_seed_hex(media_path: Path) -> str:
+    """Extract the most saturated dominant color from an image or video first frame."""
+    target = f"{media_path}[0]"
+    proc = subprocess.run(
+        ["magick", target, "-scale", "64x64", "-colors", "8", "-unique-colors", "txt:-"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    candidates = re.findall(r"#([0-9A-Fa-f]{6})", proc.stdout)
+    if not candidates:
+        return "#689d6a"
+
+    def score(hx: str) -> float:
+        r, g, b = (c / 255.0 for c in _hex_to_rgb(hx))
+        _, l, s = colorsys.rgb_to_hls(r, g, b)
+        # Favor vibrant mid-lightness tones over washed-out blacks/whites
+        return s * (1.0 - abs(l - 0.5) * 1.4)
+
+    return "#" + max(candidates, key=score).lower()
+
+
+def palette_from_seed(seed_hex: str, dark: bool = True, label: str = "wallpaper") -> dict:
+    """Build a complete UI + 16-color terminal palette from a single hex seed."""
+    r, g, b = (c / 255.0 for c in _hex_to_rgb(seed_hex))
+    hue, _, sat = colorsys.rgb_to_hls(r, g, b)
+    sat = max(0.28, min(0.78, sat))
+
+    if dark:
+        bg = _hsl_hex(hue, min(0.18, sat * 0.25), 0.10)
+        fg = _hsl_hex(hue, 0.14, 0.90)
+        primary = _hsl_hex(hue, sat, 0.68)
+        secondary = _hsl_hex(hue + 0.14, sat * 0.9, 0.70)
+        l_norm, l_bright = 0.64, 0.75
+    else:
+        bg = _hsl_hex(hue, min(0.22, sat * 0.25), 0.95)
+        fg = _hsl_hex(hue, 0.18, 0.16)
+        primary = _hsl_hex(hue, sat, 0.38)
+        secondary = _hsl_hex(hue + 0.14, sat * 0.9, 0.40)
+        l_norm, l_bright = 0.40, 0.32
+
+    ansi = [
+        _mix(bg, fg, 0.08),
+        _hsl_hex(0.98, 0.65, l_norm),
+        _hsl_hex(0.32, 0.55, l_norm),
+        _hsl_hex(0.11, 0.68, l_norm),
+        primary,
+        secondary,
+        _hsl_hex(0.50, 0.58, l_norm),
+        _mix(fg, bg, 0.18),
+        _mix(bg, fg, 0.32),
+        _hsl_hex(0.98, 0.72, l_bright),
+        _hsl_hex(0.32, 0.62, l_bright),
+        _hsl_hex(0.11, 0.75, l_bright),
+        _hsl_hex(hue, min(0.85, sat + 0.08), l_bright),
+        _hsl_hex(hue + 0.14, min(0.85, sat + 0.08), l_bright),
+        _hsl_hex(0.50, 0.65, l_bright),
+        fg,
+    ]
+    variant = "dark" if dark else "light"
+    return {
+        "id": "wallpaper",
+        "name": f"Wallpaper ({label})",
+        "variant": variant,
+        "source": "wallpaper",
+        "ui": {
+            "layer0": bg,
+            "layer1": _mix(bg, fg, 0.06 if dark else 0.04),
+            "layer2": _mix(bg, fg, 0.12 if dark else 0.08),
+            "border": _mix(bg, fg, 0.18 if dark else 0.14),
+            "onLayer0": fg,
+            "onLayer1": fg,
+            "subtext": _mix(fg, bg, 0.35),
+            "primary": primary,
+            "secondary": secondary,
+        },
+        "terminal": {"background": bg, "foreground": fg, "cursor": fg, "palette": ansi},
+    }
+
+
+def _tokens(theme: dict) -> dict[str, str]:
+    ui, term = theme["ui"], theme["terminal"]
+    t = {
+        "name": theme["name"],
+        "variant": theme["variant"],
+        "layer0": ui["layer0"],
+        "layer1": ui["layer1"],
+        "layer2": ui["layer2"],
+        "border": ui["border"],
+        "onLayer0": ui["onLayer0"],
+        "onLayer1": ui["onLayer1"],
+        "subtext": ui["subtext"],
+        "primary": ui["primary"],
+        "secondary": ui["secondary"],
+        "bg": term["background"],
+        "bg_raw": term["background"].lstrip("#"),
+        "fg": term["foreground"],
+        "fg_raw": term["foreground"].lstrip("#"),
+        "ff_primary": _ff_rgb(ui["primary"]),
+        "ff_secondary": _ff_rgb(ui["secondary"]),
+        "ff_subtext": _ff_rgb(ui["subtext"]),
+    }
+    for i, hx in enumerate(term["palette"]):
+        t[f"c{i}"] = hx
+        t[f"c{i}_raw"] = hx.lstrip("#")
+    return t
+
+
+def render_theme(theme: dict, out_dir: Path) -> list[Path]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    tokens = _tokens(theme)
+    written: list[Path] = []
+
+    palette_out = out_dir / "palette.json"
+    palette_out.write_text(json.dumps(theme, indent=2) + "\n")
+    written.append(palette_out)
+
+    for tpl in sorted(TEMPLATES_DIR.iterdir()):
+        if not tpl.is_file():
+            continue
+        text = tpl.read_text()
+        for k, v in tokens.items():
+            text = text.replace("{{" + k + "}}", v)
+        dest = out_dir / tpl.name
+        dest.write_text(text)
+        written.append(dest)
+    return written
+
+
+def apply_links(out_dir: Path) -> None:
+    cfg = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    targets = {
+        out_dir / "foot.ini": cfg / "foot" / "entropy-colors.ini",
+        out_dir / "gtk.css": cfg / "gtk-3.0" / "entropy-colors.css",
+        out_dir / "nvim.lua": cfg / "nvim" / "lua" / "entropy_colors.lua",
+        out_dir / "niri.kdl": cfg / "niri" / "config.d" / "95-entropy-colors.kdl",
+    }
+    for src, dest in targets.items():
+        if src.exists() and dest.parent.exists():
+            dest.write_text(src.read_text())
+    gtk4 = cfg / "gtk-4.0"
+    if (out_dir / "gtk.css").exists() and gtk4.exists():
+        (gtk4 / "entropy-colors.css").write_text((out_dir / "gtk.css").read_text())
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Generate and apply entropy-dots color palettes.")
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--preset", help="Preset ID from defaults/themes.json")
+    src.add_argument("--wallpaper", type=Path, help="Extract palette from wallpaper image")
+    src.add_argument("--seed", help="Build palette directly from a hex color (e.g. #89b4fa)")
+    ap.add_argument("--light", action="store_true", help="Generate light variant (for --wallpaper/--seed)")
+    ap.add_argument("--out-dir", type=Path, help="Output directory (defaults to XDG_STATE_HOME/entropy-dots/theme)")
+    ap.add_argument("--apply", action="store_true", help="Copy generated color drop-ins to ~/.config targets")
+    args = ap.parse_args()
+
+    if args.preset:
+        themes = json.loads(THEMES_PATH.read_text()).get("themes", {})
+        if args.preset not in themes:
+            print(f"Unknown preset: {args.preset}", file=sys.stderr)
+            return 1
+        theme = themes[args.preset]
+    elif args.seed:
+        theme = palette_from_seed(args.seed, dark=not args.light, label=args.seed)
+    else:
+        if not args.wallpaper.exists():
+            print(f"Wallpaper not found: {args.wallpaper}", file=sys.stderr)
+            return 1
+        seed = _extract_seed_hex(args.wallpaper)
+        theme = palette_from_seed(seed, dark=not args.light, label=args.wallpaper.name)
+
+    state_home = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
+    out_dir = args.out_dir or (state_home / "entropy-dots" / "theme")
+    render_theme(theme, out_dir)
+    if args.apply:
+        apply_links(out_dir)
+    print(json.dumps({"id": theme["id"], "name": theme["name"], "outDir": str(out_dir)}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

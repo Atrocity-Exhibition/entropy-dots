@@ -1,0 +1,12 @@
+layer-rule {
+    match namespace="quickshell:entropy-background"
+    place-within-backdrop true
+    opacity 1.0
+}
+
+layer-rule {
+    match namespace="^quickshell:entropy-(bar-ii|bar-iris|pill|dock|sidebar-left|sidebar-right|dashboard)$"
+    background-effect {
+        xray false
+    }
+}

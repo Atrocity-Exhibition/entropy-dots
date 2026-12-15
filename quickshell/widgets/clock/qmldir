@@ -1,0 +1,2 @@
+module qs.widgets.clock
+ClockWidget 1.0 ClockWidget.qml

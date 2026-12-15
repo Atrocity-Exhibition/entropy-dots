@@ -1,0 +1,72 @@
+# entropy-dots Arch Linux package list (modified from iNiR sdata/dist-arch)
+
+# Compositor & Shell
+niri
+quickshell
+qt6-base
+qt6-declarative
+qt6-svg
+qt6-wayland
+qt6-5compat
+qt6-imageformats
+qt6-multimedia
+qt6-multimedia-ffmpeg
+xwayland-satellite
+
+# XDG Portals & Auth
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+xdg-desktop-portal-gnome
+polkit
+gnome-keyring
+
+# Audio & Media
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+playerctl
+pavucontrol
+ffmpeg
+
+# Terminal, Shell & CLI tools
+foot
+fish
+fastfetch
+starship
+eza
+zoxide
+fzf
+atuin
+bat
+yazi
+nautilus
+ripgrep
+jq
+python
+
+# Wallpaper, Clipboard, Capture & Hardware
+awww
+imagemagick
+cliphist
+wl-clipboard
+grim
+slurp
+wf-recorder
+gpu-screen-recorder
+tesseract
+tesseract-data-eng
+hyprpicker
+brightnessctl
+upower
+libnotify
+networkmanager
+
+# Fonts & Desktop Theming
+ttf-material-symbols-variable
+ttf-jetbrains-mono-nerd
+noto-fonts-emoji
+adw-gtk-theme
+qt6ct
+breeze-icons
+papirus-icon-theme

@@ -1,0 +1,8 @@
+*.qmlc
+*.jsc
+.cache/
+.obsidian/
+repomix-output.xml
+*.lock
+*.bak
+*.old

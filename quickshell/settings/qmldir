@@ -1,0 +1,3 @@
+module qs.settings
+singleton SettingsPageRegistry 1.0 SettingsPageRegistry.qml
+SettingsWindow 1.0 SettingsWindow.qml
