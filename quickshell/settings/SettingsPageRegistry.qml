@@ -35,7 +35,7 @@ Singleton {
             label: "System",
             pages: [
                 { key: "system", name: "System", icon: "browse", desc: "Audio protection, step & close confirmation", source: "pages/SystemPage.qml" },
-                { key: "services", name: "Services", icon: "settings", desc: "Notifications DND & history controls", source: "pages/ServicesPage.qml" },
+                { key: "services", name: "Services", icon: "settings", desc: "Notifications DND & idle sleep timers", source: "pages/ServicesPage.qml" },
                 { key: "tools", name: "Tools", icon: "build", desc: "Screen recording, screenshots, OCR & color picker", source: "pages/ToolsPage.qml" },
                 { key: "compositor", name: "Compositor", icon: "desktop_windows", desc: "Niri IPC status, config reload & modular files", source: "pages/CompositorPage.qml" },
                 { key: "advanced", name: "Advanced", icon: "construction", desc: "Color generation targets & paths", source: "pages/AdvancedPage.qml" },

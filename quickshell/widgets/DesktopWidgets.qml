@@ -30,7 +30,8 @@ Scope {
 
             ClockWidget {
                 id: clock
-                anchors.fill: parent
+                width: clock.implicitWidth
+                height: clock.implicitHeight
             }
         }
     }

@@ -22,24 +22,26 @@ ColumnLayout {
         title: "Right Sidebar Widgets"
         icon: "widgets"
 
-        Repeater {
-            model: [
-                { id: "controls", label: "Quick toggles grid", icon: "toggle_on" },
-                { id: "media", label: "Media player card", icon: "music_note" }
-            ]
-            delegate: SettingSwitch {
-                required property var modelData
-                readonly property var list: Config.options?.sidebars?.widgets ?? ["week", "media", "controls", "note"]
-                icon: modelData.icon
-                label: modelData.label
-                checked: list.includes(modelData.id)
-                onToggled: on => {
-                    const next = on
-                        ? (list.includes(modelData.id) ? list : list.concat([modelData.id]))
-                        : list.filter(w => w !== modelData.id)
-                    Config.setValue("sidebars.widgets", next)
-                }
-            }
+        readonly property var widgetList: Config.options?.sidebars?.widgets ?? ["week", "media", "controls", "note"]
+
+        function toggleWidget(id: string, on: bool): void {
+            const next = on
+                ? (widgetList.includes(id) ? widgetList : widgetList.concat([id]))
+                : widgetList.filter(w => w !== id)
+            Config.setValue("sidebars.widgets", next)
+        }
+
+        SettingSwitch {
+            icon: "toggle_on"
+            label: "Quick toggles grid"
+            checked: parent.widgetList.includes("controls")
+            onToggled: on => parent.toggleWidget("controls", on)
+        }
+        SettingSwitch {
+            icon: "music_note"
+            label: "Media player card"
+            checked: parent.widgetList.includes("media")
+            onToggled: on => parent.toggleWidget("media", on)
         }
     }
 }

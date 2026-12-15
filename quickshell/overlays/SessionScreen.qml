@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.core
+import qs.services
 
 Scope {
     id: root
@@ -15,9 +16,7 @@ Scope {
             label: "Suspend",
             run: () => {
                 GlobalStates.sessionOpen = false
-                if (Config.options?.system?.security?.lockBeforeSleep ?? true)
-                    GlobalStates.lockOpen = true
-                Quickshell.execDetached(["systemctl", "suspend"])
+                IdleService.lockAndSuspend()
             }
         },
         { label: "Logout", run: () => { GlobalStates.sessionOpen = false; Quickshell.execDetached(["niri", "msg", "action", "quit", "--skip-confirmation"]) } },

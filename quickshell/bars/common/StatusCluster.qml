@@ -20,9 +20,10 @@ RowLayout {
     readonly property string timeFmt: (showSeconds ? (time12h ? "hh:mm:ss AP" : "hh:mm:ss") : (time12h ? "hh:mm AP" : "hh:mm"))
 
     RowLayout {
-        visible: root.showTray && SystemTray.items.values.length > 0
+        visible: root.showTray && trayRepeater.count > 0
         spacing: 6
         Repeater {
+            id: trayRepeater
             model: SystemTray.items
             delegate: MouseArea {
                 id: trayBtn
@@ -33,18 +34,17 @@ RowLayout {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: mouse => {
                     if (mouse.button === Qt.RightButton) {
-                        if (modelData.hasMenu) menuAnchor.open()
-                        else modelData.secondaryActivate()
+                        if (modelData.hasMenu && trayBtn.QsWindow.window) {
+                            const pos = trayBtn.mapToItem(null, mouse.x, mouse.y)
+                            modelData.display(trayBtn.QsWindow.window, Math.round(pos.x), Math.round(pos.y))
+                        } else {
+                            modelData.secondaryActivate()
+                        }
                     } else if (mouse.button === Qt.MiddleButton) {
                         modelData.secondaryActivate()
                     } else {
                         modelData.activate()
                     }
-                }
-                QsMenuAnchor {
-                    id: menuAnchor
-                    anchor.item: trayBtn
-                    menu: trayBtn.modelData.menu
                 }
                 IconImage {
                     anchors.fill: parent

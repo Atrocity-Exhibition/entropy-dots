@@ -29,6 +29,7 @@ ShellRoot {
     readonly property var _theme: ThemeService
     readonly property var _mpris: MprisService
     readonly property var _battery: Battery
+    readonly property var _idle: IdleService
 
     readonly property string barStyle: Config.options?.bar?.style ?? "classic"
 
@@ -154,6 +155,7 @@ ShellRoot {
         target: "osd"
         function volume(): void { GlobalStates.showOsd("volume") }
         function mic(): void { GlobalStates.showOsd("mic") }
+        function brightness(pct: real): void { GlobalStates.showBrightness(pct) }
     }
 
     IpcHandler {

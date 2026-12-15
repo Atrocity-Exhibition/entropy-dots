@@ -41,21 +41,13 @@ ColumnLayout {
         title: "Modular Config Files"
         icon: "edit"
 
-        Repeater {
-            model: [
-                { file: "10-input-and-cursor.kdl", label: "Input, Touchpad, Mouse & Cursor", icon: "keyboard" },
-                { file: "20-layout-and-overview.kdl", label: "Layout, Gaps, Borders & Overview", icon: "view_column" },
-                { file: "30-window-rules.kdl", label: "Window Rules & Corner Radius", icon: "apps" },
-                { file: "60-animations.kdl", label: "Spring & Duration Animations", icon: "animation" }
-            ]
-            delegate: SettingAction {
-                required property var modelData
-                icon: modelData.icon
-                label: modelData.label
-                description: "~/.config/niri/config.d/" + modelData.file
-                buttonText: "Edit"
-                onActivated: Quickshell.execDetached(["foot", "nvim", (Quickshell.env("HOME") || "") + "/.config/niri/config.d/" + modelData.file])
-            }
+        function editConfig(file: string): void {
+            Quickshell.execDetached(["foot", "nvim", (Quickshell.env("HOME") || "") + "/.config/niri/config.d/" + file])
         }
+
+        SettingAction { icon: "keyboard"; label: "Input, Touchpad, Mouse & Cursor"; description: "~/.config/niri/config.d/10-input-and-cursor.kdl"; buttonText: "Edit"; onActivated: parent.editConfig("10-input-and-cursor.kdl") }
+        SettingAction { icon: "view_column"; label: "Layout, Gaps, Borders & Overview"; description: "~/.config/niri/config.d/20-layout-and-overview.kdl"; buttonText: "Edit"; onActivated: parent.editConfig("20-layout-and-overview.kdl") }
+        SettingAction { icon: "apps"; label: "Window Rules & Corner Radius"; description: "~/.config/niri/config.d/30-window-rules.kdl"; buttonText: "Edit"; onActivated: parent.editConfig("30-window-rules.kdl") }
+        SettingAction { icon: "animation"; label: "Spring & Duration Animations"; description: "~/.config/niri/config.d/60-animations.kdl"; buttonText: "Edit"; onActivated: parent.editConfig("60-animations.kdl") }
     }
 }
