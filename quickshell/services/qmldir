@@ -6,3 +6,4 @@ singleton Audio 1.0 Audio.qml
 singleton Notifications 1.0 Notifications.qml
 singleton MprisService 1.0 MprisService.qml
 singleton Battery 1.0 Battery.qml
+singleton IdleService 1.0 IdleService.qml

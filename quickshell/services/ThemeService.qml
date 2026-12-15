@@ -9,7 +9,7 @@ import qs.core
 Singleton {
     id: root
 
-    readonly property string scriptPath: Quickshell.shellPath("../scripts/entropy-theme")
+    readonly property string scriptPath: Config.repoRoot + "/scripts/entropy-theme"
     readonly property bool applyTargets: Config.options?.appearance?.applyTargets ?? true
     property bool busy: false
     property string lastError: ""

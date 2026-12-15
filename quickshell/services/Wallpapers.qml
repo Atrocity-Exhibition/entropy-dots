@@ -41,6 +41,8 @@ Singleton {
         const tType = instant ? "none" : (Config.options?.wallpaper?.transitionType ?? "grow")
         const tSec = ((Config.options?.wallpaper?.transitionDurationMs ?? 600) / 1000.0).toFixed(2)
         awwwExec.exec(["awww", "img", path, "--transition-type", tType, "--transition-duration", tSec])
+        // Mirror onto backdrop namespace so niri overview matches the active wallpaper.
+        Quickshell.execDetached(["awww", "img", "-n", "backdrop", path, "--transition-type", tType, "--transition-duration", tSec])
     }
 
     function restore(): void {
