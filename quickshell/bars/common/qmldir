@@ -1,4 +1,0 @@
-module qs.bars.common
-WorkspacesStrip 1.0 WorkspacesStrip.qml
-StatusCluster 1.0 StatusCluster.qml
-MediaChip 1.0 MediaChip.qml
