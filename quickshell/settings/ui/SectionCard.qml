@@ -4,8 +4,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.core
 
-// M3 Expressive section: accent/label subheader above a 2 px-spaced run of segmented tiles.
-ColumnLayout {
+// iNiR Classic Settings section card: single bordered card (colLayer1) with accent icon header and plain rows inside.
+Rectangle {
     id: root
 
     property string title: ""
@@ -14,62 +14,61 @@ ColumnLayout {
     default property alias content: bodyCol.data
 
     Layout.fillWidth: true
-    spacing: 8
-
-    function _relayout(): void {
-        let run = []
-        const flush = () => {
-            for (let i = 0; i < run.length; ++i) {
-                run[i].tileTop = (i === 0)
-                run[i].tileBottom = (i === run.length - 1)
-            }
-            run = []
-        }
-        const kids = bodyCol.children
-        for (let i = 0; i < kids.length; ++i) {
-            const c = kids[i]
-            if (!c || !c.visible)
-                continue
-            if (c.hasOwnProperty("tileTop") && c.hasOwnProperty("tileBottom"))
-                run.push(c)
-            else if (c.implicitHeight > 0 || c.height > 0)
-                flush()
-        }
-        flush()
-    }
-
-    Text {
-        visible: root.title.length > 0
-        Layout.fillWidth: true
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        text: root.title
-        font.family: Appearance.fontFamily
-        font.pixelSize: 13
-        font.weight: Font.Medium
-        color: Appearance.colors.colOnSurface
-        wrapMode: Text.WordWrap
-    }
-
-    Text {
-        visible: root.description.length > 0
-        Layout.fillWidth: true
-        Layout.leftMargin: 16
-        Layout.rightMargin: 16
-        Layout.topMargin: -4
-        text: root.description
-        font.family: Appearance.fontFamily
-        font.pixelSize: 12
-        color: Appearance.colors.colOnSurfaceVariant
-        wrapMode: Text.WordWrap
-    }
+    implicitHeight: outerCol.implicitHeight + 16
+    radius: Appearance.rounding.normal
+    color: Appearance.colors.colLayer1
+    border.width: 1
+    border.color: Appearance.colors.colLayer0Border
 
     ColumnLayout {
-        id: bodyCol
-        Layout.fillWidth: true
-        spacing: 2
-        onChildrenChanged: Qt.callLater(root._relayout)
-        onImplicitHeightChanged: Qt.callLater(root._relayout)
-        Component.onCompleted: Qt.callLater(root._relayout)
+        id: outerCol
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
+        spacing: 4
+
+        RowLayout {
+            visible: root.title.length > 0
+            Layout.fillWidth: true
+            Layout.leftMargin: 10
+            Layout.rightMargin: 10
+            Layout.topMargin: 4
+            Layout.bottomMargin: 2
+            spacing: 10
+
+            MaterialSymbol {
+                visible: root.icon.length > 0
+                text: root.icon
+                iconSize: 18
+                color: Appearance.colors.colPrimary
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 1
+                Text {
+                    text: root.title
+                    font.family: Appearance.fontFamily
+                    font.pixelSize: 14
+                    font.weight: Font.DemiBold
+                    color: Appearance.colors.colOnSecondaryContainer
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+                Text {
+                    visible: root.description.length > 0
+                    text: root.description
+                    font.family: Appearance.fontFamily
+                    font.pixelSize: 12
+                    color: Appearance.colors.colOnSurfaceVariant
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+            }
+        }
+
+        ColumnLayout {
+            id: bodyCol
+            Layout.fillWidth: true
+            spacing: 2
+        }
     }
 }

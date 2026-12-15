@@ -21,23 +21,18 @@ Rectangle {
 
     signal committed(string value)
 
-    readonly property int outerRadius: Math.min(20, Math.round(20 * Appearance.roundingScale))
-    readonly property int innerRadius: Math.min(outerRadius, Math.max(2, Math.round(4 * Appearance.roundingScale)))
     readonly property color controlBg: Appearance.darkMode
         ? Appearance.colors.colSurfaceBright
         : Appearance.colors.colSurfaceContainerHighest
 
     Layout.fillWidth: true
-    implicitHeight: Math.max(48, col.implicitHeight + 22)
-    color: Appearance.colors.colSurfaceContainerHigh
-    topLeftRadius: tileTop ? outerRadius : innerRadius
-    topRightRadius: topLeftRadius
-    bottomLeftRadius: tileBottom ? outerRadius : innerRadius
-    bottomRightRadius: bottomLeftRadius
+    implicitHeight: Math.max(44, col.implicitHeight + 16)
+    color: "transparent"
+    radius: Appearance.rounding.small
 
     ColumnLayout {
         id: col
-        anchors { fill: parent; leftMargin: 16; rightMargin: 16; topMargin: 11; bottomMargin: 11 }
+        anchors { fill: parent; leftMargin: 12; rightMargin: 12; topMargin: 8; bottomMargin: 8 }
         spacing: 8
 
         RowLayout {

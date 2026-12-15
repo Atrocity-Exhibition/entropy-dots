@@ -7,7 +7,7 @@ import qs.core
 import qs.services
 import qs.settings.ui
 
-// iNiR Material 3 Expressive two-pane Settings window (cleaned of shell-family/mascot/hub bloat).
+// Matches user's active iNiR Classic Settings layout (SettingsChrome.qml classic design).
 FloatingWindow {
     id: win
 
@@ -17,25 +17,19 @@ FloatingWindow {
     implicitWidth: 1240
     implicitHeight: 820
     minimumSize: Qt.size(760, 520)
-    color: Appearance.colors.colSurfaceContainerLow
+    color: Appearance.colors.colLayer0
     onClosed: win.closeRequested()
 
     property string currentKey: "home"
     property string navQuery: ""
     property int selectedResult: 0
+    property Item activeNavItem: null
 
     readonly property var pageLookup: {
         const map = {}
-        const sections = SettingsPageRegistry.sections
-        const lastGroup = Math.max(1, sections.length - 1)
-        for (let g = 0; g < sections.length; ++g) {
-            const tone = Appearance._mix(Appearance.colors.colPrimary, Appearance.colors.colTertiary, g / lastGroup)
-            // High-tone pastel circle + deep tonal glyph (matches M3 atTone 80/88 & 18)
-            const badgeBg = Appearance._mix("#ffffff", tone, Appearance.darkMode ? 0.58 : 0.70)
-            const badgeFg = Appearance._mix("#111318", tone, 0.78)
-            for (const p of sections[g].pages)
-                map[p.key] = Object.assign({ badgeBg: badgeBg, badgeFg: badgeFg }, p)
-        }
+        for (const sec of SettingsPageRegistry.sections)
+            for (const p of sec.pages)
+                map[p.key] = p
         return map
     }
 
@@ -56,7 +50,7 @@ FloatingWindow {
         for (const sec of SettingsPageRegistry.sections) {
             for (const p of sec.pages) {
                 if (p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.key.toLowerCase().includes(q)) {
-                    out.push({ key: p.key, label: p.name, sub: sec.label + "  ›  " + p.desc })
+                    out.push({ key: p.key, icon: p.icon, iconRotation: p.iconRotation ?? 0, label: p.name, sub: sec.label + "  ›  " + p.desc })
                     seen[p.key + "|"] = true
                 }
             }
@@ -66,7 +60,8 @@ FloatingWindow {
                 const k = t.key + "|" + t.label
                 if (!seen[k]) {
                     seen[k] = true
-                    out.push({ key: t.key, label: t.label, sub: t.section })
+                    const p = win.pageLookup[t.key] ?? ({})
+                    out.push({ key: t.key, icon: p.icon ?? "settings", iconRotation: p.iconRotation ?? 0, label: t.label, sub: t.section })
                 }
             }
         }
@@ -92,25 +87,6 @@ FloatingWindow {
         if (req.length > 0) win.openPage(req)
     }
 
-    component PageBadge: Rectangle {
-        id: badge
-        property string pageKey: ""
-        property int size: 28
-        readonly property var info: win.pageLookup[pageKey] ?? ({})
-        implicitWidth: size
-        implicitHeight: size
-        radius: size / 2
-        color: info.badgeBg ?? Appearance.colors.colPrimaryContainer
-        MaterialSymbol {
-            anchors.centerIn: parent
-            text: badge.info.icon ?? "settings"
-            iconSize: Math.round(badge.size * 0.56)
-            fill: 1
-            rotation: badge.info.iconRotation ?? 0
-            color: badge.info.badgeFg ?? Appearance.colors.colOnPrimaryContainer
-        }
-    }
-
     component IconAction: Rectangle {
         id: act
         property string symbol: ""
@@ -119,8 +95,8 @@ FloatingWindow {
         implicitHeight: 36
         radius: 18
         color: actMouse.pressed
-            ? Appearance._mix(Appearance.colors.colOnSurface, Appearance.colors.colSurfaceContainerLow, 0.14)
-            : (actMouse.containsMouse ? Appearance._mix(Appearance.colors.colOnSurface, Appearance.colors.colSurfaceContainerLow, 0.08) : "transparent")
+            ? Appearance._mix(Appearance.colors.colOnSurface, Appearance.colors.colLayer0, 0.14)
+            : (actMouse.containsMouse ? Appearance._mix(Appearance.colors.colOnSurface, Appearance.colors.colLayer0, 0.08) : "transparent")
         MaterialSymbol {
             anchors.centerIn: parent
             text: act.symbol
@@ -161,169 +137,231 @@ FloatingWindow {
             }
         }
 
-        RowLayout {
-            anchors.fill: parent
-            spacing: 0
+        ColumnLayout {
+            anchors { fill: parent; margins: 8 }
+            spacing: 8
 
-            // ── Left M3 Expressive Nav Pane ──
+            // ── Classic Top Header: identity (left), search pill (center), actions (right) ──
             Item {
-                Layout.fillHeight: true
-                Layout.preferredWidth: Math.min(win.width * 0.38, 280)
+                id: classicHeader
+                Layout.fillWidth: true
+                Layout.preferredHeight: 52
+                Layout.leftMargin: 12
+                Layout.rightMargin: 6
 
-                ColumnLayout {
-                    anchors {
-                        fill: parent
-                        leftMargin: 12
-                        rightMargin: 8
-                        topMargin: 14
-                        bottomMargin: 8
+                RowLayout {
+                    id: identity
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                    width: 210
+                    spacing: 9
+
+                    Rectangle {
+                        implicitWidth: 36
+                        implicitHeight: 36
+                        radius: 18
+                        color: Appearance.colors.colSecondaryContainer
+                        MaterialSymbol {
+                            anchors.centerIn: parent
+                            text: "person"
+                            iconSize: 18
+                            color: Appearance.colors.colOnSecondaryContainer
+                        }
                     }
-                    spacing: 10
 
-                    RowLayout {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        Layout.leftMargin: 12
-                        spacing: 4
-
+                        spacing: 0
                         Text {
                             Layout.fillWidth: true
                             text: "Settings"
                             font.family: Appearance.fontFamily
-                            font.pixelSize: Math.round(22 * Appearance.uiScale)
+                            font.pixelSize: 17
+                            font.weight: Font.DemiBold
                             color: Appearance.colors.colOnSurface
                             elide: Text.ElideRight
                         }
-
-                        IconAction {
-                            symbol: Appearance.darkMode ? "light_mode" : "dark_mode"
-                            onClicked: ThemeService.setDarkMode(!Appearance.darkMode)
-                        }
-                        IconAction {
-                            symbol: "refresh"
-                            onClicked: Quickshell.execDetached(["entropy", "ipc", "theme", "reload"])
+                        Text {
+                            Layout.fillWidth: true
+                            text: Quickshell.env("USER") || "entropy"
+                            font.family: Appearance.fontFamily
+                            font.pixelSize: 11
+                            color: Appearance.colors.colOnSurfaceVariant
+                            elide: Text.ElideRight
                         }
                     }
+                }
 
-                    // Search bar pill with Ctrl+F keycaps
-                    Rectangle {
-                        id: searchBox
-                        Layout.fillWidth: true
-                        height: 44
-                        radius: 22
-                        readonly property color ctrlBg: Appearance.darkMode
-                            ? Appearance.colors.colSurfaceBright
-                            : Appearance.colors.colSurfaceContainerHighest
-                        color: searchField.activeFocus
-                            ? Appearance._mix(Appearance.colors.colOnSurface, ctrlBg, 0.08)
-                            : ctrlBg
-                        border.width: searchField.activeFocus ? 2 : 0
-                        border.color: Appearance.colors.colPrimary
+                // Centered search pill
+                Rectangle {
+                    id: searchBox
+                    readonly property real side: Math.max(identity.width, classicActions.implicitWidth) + 12
+                    readonly property color ctrlBg: Appearance.darkMode
+                        ? Appearance.colors.colSurfaceBright
+                        : Appearance.colors.colSurfaceContainerHighest
+                    width: Math.max(200, Math.min(480, classicHeader.width - 2 * side))
+                    height: 40
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: Math.round((classicHeader.width - width) / 2)
+                    radius: 20
+                    color: searchField.activeFocus
+                        ? Appearance._mix(Appearance.colors.colOnSurface, ctrlBg, 0.08)
+                        : ctrlBg
+                    border.width: searchField.activeFocus ? 2 : 0
+                    border.color: Appearance.colors.colPrimary
 
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.IBeamCursor
-                            onClicked: searchField.forceActiveFocus()
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.IBeamCursor
+                        onClicked: searchField.forceActiveFocus()
+                    }
+
+                    RowLayout {
+                        anchors { fill: parent; leftMargin: 14; rightMargin: 8 }
+                        spacing: 10
+
+                        MaterialSymbol {
+                            text: "search"
+                            iconSize: 20
+                            color: Appearance.colors.colOnSurfaceVariant
                         }
 
-                        RowLayout {
-                            anchors { fill: parent; leftMargin: 14; rightMargin: 8 }
-                            spacing: 10
-
-                            MaterialSymbol {
-                                text: "search"
-                                iconSize: 20
+                        Item {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            TextInput {
+                                id: searchField
+                                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                                font.family: Appearance.fontFamily
+                                font.pixelSize: 13
+                                color: Appearance.colors.colOnSurface
+                                clip: true
+                                onTextChanged: {
+                                    win.navQuery = text
+                                    win.selectedResult = 0
+                                }
+                                Keys.onPressed: event => {
+                                    if (event.key === Qt.Key_Down) {
+                                        win.selectedResult = Math.min(win.selectedResult + 1, win.searchResults.length - 1)
+                                        event.accepted = true
+                                    } else if (event.key === Qt.Key_Up) {
+                                        win.selectedResult = Math.max(win.selectedResult - 1, 0)
+                                        event.accepted = true
+                                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                        if (win.searchResults.length > 0)
+                                            win.openPage(win.searchResults[Math.max(0, win.selectedResult)].key)
+                                        event.accepted = true
+                                    }
+                                }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width
+                                elide: Text.ElideRight
+                                visible: searchField.text.length === 0
+                                text: "Search settings"
+                                font.family: Appearance.fontFamily
+                                font.pixelSize: 13
                                 color: Appearance.colors.colOnSurfaceVariant
                             }
+                        }
 
-                            Item {
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                TextInput {
-                                    id: searchField
-                                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
-                                    font.family: Appearance.fontFamily
-                                    font.pixelSize: 13
-                                    color: Appearance.colors.colOnSurface
-                                    clip: true
-                                    onTextChanged: {
-                                        win.navQuery = text
-                                        win.selectedResult = 0
+                        Row {
+                            visible: searchField.text.length === 0 && !searchField.activeFocus && searchBox.width > 240
+                            spacing: 3
+                            Repeater {
+                                model: ["Ctrl", "F"]
+                                delegate: Rectangle {
+                                    required property string modelData
+                                    implicitWidth: capTxt.implicitWidth + 10
+                                    implicitHeight: 20
+                                    radius: 5
+                                    color: Appearance.colors.colLayer0
+                                    border.width: 1
+                                    border.color: Appearance.colors.colOutlineVariant
+                                    Text {
+                                        id: capTxt
+                                        anchors.centerIn: parent
+                                        text: modelData
+                                        font.family: Appearance.fontFamily
+                                        font.pixelSize: 10
+                                        font.weight: Font.Medium
+                                        color: Appearance.colors.colOnSurfaceVariant
                                     }
-                                    Keys.onPressed: event => {
-                                        if (event.key === Qt.Key_Down) {
-                                            win.selectedResult = Math.min(win.selectedResult + 1, win.searchResults.length - 1)
-                                            event.accepted = true
-                                        } else if (event.key === Qt.Key_Up) {
-                                            win.selectedResult = Math.max(win.selectedResult - 1, 0)
-                                            event.accepted = true
-                                        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                                            if (win.searchResults.length > 0)
-                                                win.openPage(win.searchResults[Math.max(0, win.selectedResult)].key)
-                                            event.accepted = true
-                                        }
-                                    }
-                                }
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: parent.width
-                                    elide: Text.ElideRight
-                                    visible: searchField.text.length === 0
-                                    text: "Search settings"
-                                    font.family: Appearance.fontFamily
-                                    font.pixelSize: 13
-                                    color: Appearance.colors.colOnSurfaceVariant
-                                }
-                            }
-
-                            Row {
-                                visible: searchField.text.length === 0 && !searchField.activeFocus && searchBox.width > 210
-                                spacing: 3
-                                Repeater {
-                                    model: ["Ctrl", "F"]
-                                    delegate: Rectangle {
-                                        required property string modelData
-                                        implicitWidth: capTxt.implicitWidth + 10
-                                        implicitHeight: 20
-                                        radius: 5
-                                        color: Appearance.colors.colSurfaceContainerLow
-                                        border.width: 1
-                                        border.color: Appearance.colors.colOutlineVariant
-                                        Text {
-                                            id: capTxt
-                                            anchors.centerIn: parent
-                                            text: modelData
-                                            font.family: Appearance.fontFamily
-                                            font.pixelSize: 10
-                                            font.weight: Font.Medium
-                                            color: Appearance.colors.colOnSurfaceVariant
-                                        }
-                                    }
-                                }
-                            }
-
-                            IconAction {
-                                visible: searchField.text.length > 0
-                                symbol: "close"
-                                onClicked: {
-                                    searchField.text = ""
-                                    searchField.forceActiveFocus()
                                 }
                             }
                         }
-                    }
 
-                    // Segmented navigation rail (no visible scrollbar)
+                        IconAction {
+                            visible: searchField.text.length > 0
+                            symbol: "close"
+                            onClicked: {
+                                searchField.text = ""
+                                searchField.forceActiveFocus()
+                            }
+                        }
+                    }
+                }
+
+                RowLayout {
+                    id: classicActions
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    spacing: 4
+
+                    IconAction {
+                        symbol: Appearance.darkMode ? "light_mode" : "dark_mode"
+                        onClicked: ThemeService.setDarkMode(!Appearance.darkMode)
+                    }
+                    IconAction {
+                        symbol: "refresh"
+                        onClicked: Quickshell.execDetached(["entropy", "ipc", "theme", "reload"])
+                    }
+                    IconAction {
+                        symbol: "lock"
+                        onClicked: Quickshell.execDetached(["entropy", "ipc", "lock", "activate"])
+                    }
+                }
+            }
+
+            // ── Body: Slim Classic Left Rail + Bordered Right Content Panel ──
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 8
+
+                Item {
+                    id: navPane
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: Math.min(win.width * 0.34, 192)
+
                     Flickable {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
+                        id: navFlick
+                        anchors { fill: parent; margins: 4 }
                         contentWidth: width
                         contentHeight: navColumn.implicitHeight + 16
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
 
+                        // Sliding spring pill indicator behind the selected nav item (exact classic behavior)
+                        Rectangle {
+                            id: classicIndicator
+                            readonly property real targetY: win.activeNavItem ? (win.activeNavItem.y + win.activeNavItem.parent.y) : 0
+                            visible: win.activeNavItem !== null
+                            z: -1
+                            x: 0
+                            width: navColumn.width
+                            height: win.activeNavItem ? win.activeNavItem.height : 0
+                            radius: height / 2
+                            color: Appearance.colors.colPrimaryContainer
+                            y: targetY
+                            Behavior on y {
+                                enabled: Appearance.animationsEnabled && classicIndicator.visible
+                                SpringAnimation { spring: 4.5; damping: 0.32; epsilon: 0.25 }
+                            }
+                        }
+
                         ColumnLayout {
                             id: navColumn
-                            width: parent.width
+                            width: navFlick.width
                             spacing: 0
 
                             Repeater {
@@ -333,18 +371,21 @@ FloatingWindow {
                                     required property var modelData
                                     required property int index
                                     Layout.fillWidth: true
-                                    spacing: 2
+                                    spacing: 0
 
+                                    // ALL-CAPS accent section label (v2.33 classic style)
                                     Text {
                                         Layout.fillWidth: true
-                                        Layout.leftMargin: 16
-                                        Layout.topMargin: navGroup.index === 0 ? 2 : 14
+                                        Layout.leftMargin: 12
+                                        Layout.topMargin: navGroup.index === 0 ? 2 : 12
                                         Layout.bottomMargin: 4
-                                        text: navGroup.modelData.label
+                                        text: navGroup.modelData.label.toUpperCase()
                                         font.family: Appearance.fontFamily
-                                        font.pixelSize: 12
-                                        font.weight: Font.Medium
-                                        color: Appearance.colors.colOnSurfaceVariant
+                                        font.pixelSize: 11
+                                        font.weight: Font.DemiBold
+                                        font.letterSpacing: 1.1
+                                        color: Appearance.colors.colPrimary
+                                        opacity: 0.85
                                         elide: Text.ElideRight
                                     }
 
@@ -353,35 +394,28 @@ FloatingWindow {
                                         delegate: Rectangle {
                                             id: navItem
                                             required property var modelData
-                                            required property int index
-                                            readonly property bool selected: win.currentKey === modelData.key
-                                            readonly property bool first: index === 0
-                                            readonly property bool last: index === navGroup.modelData.pages.length - 1
-                                            readonly property int outerR: Math.min(20, Math.round(20 * Appearance.roundingScale))
-                                            readonly property int innerR: Math.min(outerR, Math.max(2, Math.round(4 * Appearance.roundingScale)))
-                                            readonly property color baseBg: Appearance.colors.colSurfaceContainerHigh
+                                            readonly property bool current: win.currentKey === modelData.key
 
                                             Layout.fillWidth: true
-                                            implicitHeight: 42
-                                            topLeftRadius: selected ? 21 : (first ? outerR : innerR)
-                                            topRightRadius: topLeftRadius
-                                            bottomLeftRadius: selected ? 21 : (last ? outerR : innerR)
-                                            bottomRightRadius: bottomLeftRadius
-                                            color: selected
-                                                ? Appearance.colors.colSecondaryContainer
-                                                : (navMouse.containsMouse ? Appearance._mix(Appearance.colors.colOnSurface, baseBg, 0.08) : baseBg)
+                                            implicitHeight: 34
+                                            radius: 17
+                                            color: !current && navMouse.containsMouse
+                                                ? Appearance._mix(Appearance.colors.colOnSurface, Appearance.colors.colLayer0, 0.08)
+                                                : "transparent"
 
-                                            Behavior on topLeftRadius { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                                            Behavior on bottomLeftRadius { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                                            Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: 120 } }
+                                            onCurrentChanged: if (current) win.activeNavItem = navItem
+                                            Component.onCompleted: if (current) win.activeNavItem = navItem
+                                            Component.onDestruction: if (win.activeNavItem === navItem) win.activeNavItem = null
 
                                             RowLayout {
-                                                anchors { fill: parent; leftMargin: 8; rightMargin: 12 }
-                                                spacing: 12
+                                                anchors { fill: parent; leftMargin: 12; rightMargin: 10 }
+                                                spacing: 10
 
-                                                PageBadge {
-                                                    pageKey: navItem.modelData.key
-                                                    size: 28
+                                                MaterialSymbol {
+                                                    text: navItem.modelData.icon
+                                                    iconSize: 18
+                                                    rotation: navItem.modelData.iconRotation ?? 0
+                                                    color: navItem.current ? Appearance.colors.colPrimary : Appearance.colors.colOnSurfaceVariant
                                                 }
 
                                                 Text {
@@ -389,10 +423,8 @@ FloatingWindow {
                                                     text: navItem.modelData.name
                                                     font.family: Appearance.fontFamily
                                                     font.pixelSize: 13
-                                                    font.weight: navItem.selected ? Font.Medium : Font.Normal
-                                                    color: navItem.selected
-                                                        ? Appearance.colors.colOnSecondaryContainer
-                                                        : Appearance.colors.colOnSurface
+                                                    font.weight: navItem.current ? Font.Medium : Font.Normal
+                                                    color: navItem.current ? Appearance.colors.colOnPrimaryContainer : Appearance.colors.colOnSurfaceVariant
                                                     elide: Text.ElideRight
                                                 }
                                             }
@@ -411,148 +443,172 @@ FloatingWindow {
                         }
                     }
                 }
-            }
 
-            // ── Main Content Pane ──
-            Item {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-
-                ColumnLayout {
-                    id: pageHeader
-                    anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 32; rightMargin: 32; topMargin: 20 }
-                    spacing: 2
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: win.navQuery.trim().length > 0 ? "Search" : win.currentPage.name
-                        font.family: Appearance.fontFamily
-                        font.pixelSize: Math.round(28 * Appearance.uiScale)
-                        color: Appearance.colors.colOnSurface
-                        elide: Text.ElideRight
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: win.navQuery.trim().length > 0
-                            ? (win.searchResults.length > 0
-                                ? win.searchResults.length + " settings match \"" + win.navQuery.trim() + "\""
-                                : "Nothing matches \"" + win.navQuery.trim() + "\"")
-                            : win.currentPage.desc
-                        font.family: Appearance.fontFamily
-                        font.pixelSize: 13
-                        color: Appearance.colors.colOnSurfaceVariant
-                        elide: Text.ElideRight
-                    }
-                }
-
-                // Active Page Host
-                Flickable {
-                    id: pageFlick
-                    visible: win.navQuery.trim().length === 0
-                    anchors { top: pageHeader.bottom; left: parent.left; right: parent.right; bottom: parent.bottom; topMargin: 12 }
-                    contentWidth: width
-                    contentHeight: pageContainer.implicitHeight + 56
+                // Right Content Panel (bordered card containing 48px header + hairline + scrollable page)
+                Rectangle {
+                    id: contentPane
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    radius: Math.max(8, Appearance.rounding.normal)
+                    color: Appearance.colors.colSurfaceContainerLow
+                    border.width: 1
+                    border.color: Appearance.colors.colLayer0Border
                     clip: true
-                    boundsBehavior: Flickable.StopAtBounds
 
-                    readonly property real marginX: width > 600 ? 24 : 16
-
+                    // Top 48px classic header row + hairline
                     Item {
-                        id: pageContainer
-                        x: pageFlick.marginX
-                        y: 8
-                        width: Math.min(860, pageFlick.width - pageFlick.marginX * 2)
-                        implicitHeight: pageLoader.implicitHeight
-
-                        Loader {
-                            id: pageLoader
-                            width: parent.width
-                            source: Qt.resolvedUrl(win.currentPage.source)
-                        }
-                    }
-                }
-
-                // Live Search Results
-                ListView {
-                    id: resultsList
-                    visible: win.navQuery.trim().length > 0
-                    anchors {
-                        top: pageHeader.bottom
-                        left: parent.left
-                        bottom: parent.bottom
-                        leftMargin: 32
-                        topMargin: 14
-                    }
-                    width: Math.min(parent.width - 64, 860)
-                    clip: true
-                    spacing: 2
-                    model: win.searchResults
-                    currentIndex: win.selectedResult
-                    boundsBehavior: Flickable.StopAtBounds
-
-                    delegate: Rectangle {
-                        id: resRow
-                        required property var modelData
-                        required property int index
-                        readonly property bool selected: index === win.selectedResult
-                        readonly property int outerR: 20
-                        readonly property int innerR: 4
-
-                        width: resultsList.width
-                        height: 56
-                        topLeftRadius: index === 0 ? outerR : innerR
-                        topRightRadius: topLeftRadius
-                        bottomLeftRadius: index === win.searchResults.length - 1 ? outerR : innerR
-                        bottomRightRadius: bottomLeftRadius
-                        color: selected
-                            ? Appearance.colors.colSecondaryContainer
-                            : (resMouse.containsMouse
-                                ? Appearance._mix(Appearance.colors.colOnSurface, Appearance.colors.colSurfaceContainerHigh, 0.08)
-                                : Appearance.colors.colSurfaceContainerHigh)
+                        id: pageHeader
+                        anchors { left: parent.left; right: parent.right; top: parent.top }
+                        height: 48
 
                         RowLayout {
-                            anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
-                            spacing: 16
+                            anchors { fill: parent; leftMargin: 20; rightMargin: 20 }
+                            spacing: 10
 
-                            PageBadge { pageKey: resRow.modelData.key; size: 32 }
-
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 2
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: resRow.modelData.label
-                                    font.family: Appearance.fontFamily
-                                    font.pixelSize: 13
-                                    color: resRow.selected ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurface
-                                    elide: Text.ElideRight
-                                }
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: resRow.modelData.sub
-                                    font.family: Appearance.fontFamily
-                                    font.pixelSize: 12
-                                    color: Appearance.colors.colOnSurfaceVariant
-                                    elide: Text.ElideRight
+                            Rectangle {
+                                implicitWidth: 28
+                                implicitHeight: 28
+                                radius: 9
+                                color: Appearance.colors.colSecondaryContainer
+                                MaterialSymbol {
+                                    anchors.centerIn: parent
+                                    text: win.navQuery.trim().length > 0 ? "search" : win.currentPage.icon
+                                    iconSize: 16
+                                    fill: 1
+                                    rotation: win.navQuery.trim().length > 0 ? 0 : (win.currentPage.iconRotation ?? 0)
+                                    color: Appearance.colors.colOnSecondaryContainer
                                 }
                             }
 
-                            MaterialSymbol {
-                                visible: resRow.selected
-                                text: "keyboard_return"
-                                iconSize: 20
-                                color: Appearance.colors.colOnSecondaryContainer
+                            Text {
+                                text: win.navQuery.trim().length > 0 ? "Search" : win.currentPage.name
+                                font.family: Appearance.fontFamily
+                                font.pixelSize: 14
+                                font.weight: Font.DemiBold
+                                color: Appearance.colors.colOnSurface
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: win.navQuery.trim().length > 0
+                                    ? (win.searchResults.length > 0
+                                        ? win.searchResults.length + " settings match \"" + win.navQuery.trim() + "\""
+                                        : "Nothing matches \"" + win.navQuery.trim() + "\"")
+                                    : win.currentPage.desc
+                                font.family: Appearance.fontFamily
+                                font.pixelSize: 12
+                                color: Appearance.colors.colOnSurfaceVariant
+                                elide: Text.ElideRight
                             }
                         }
 
-                        MouseArea {
-                            id: resMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onEntered: win.selectedResult = resRow.index
-                            onClicked: win.openPage(resRow.modelData.key)
+                        Rectangle {
+                            anchors { bottom: parent.bottom; left: parent.left; right: parent.right; leftMargin: 16; rightMargin: 16 }
+                            height: 1
+                            color: Appearance.colors.colOutlineVariant
+                            opacity: 0.5
+                        }
+                    }
+
+                    // Active Page Host (no visible scrollbars)
+                    Flickable {
+                        id: pageFlick
+                        visible: win.navQuery.trim().length === 0
+                        anchors { top: pageHeader.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
+                        contentWidth: width
+                        contentHeight: pageContainer.implicitHeight + 48
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        Item {
+                            id: pageContainer
+                            x: 16
+                            y: 12
+                            width: Math.min(1180, pageFlick.width - 32)
+                            implicitHeight: pageLoader.implicitHeight
+
+                            Loader {
+                                id: pageLoader
+                                width: parent.width
+                                source: Qt.resolvedUrl(win.currentPage.source)
+                            }
+                        }
+                    }
+
+                    // Classic search results list
+                    ListView {
+                        id: resultsList
+                        visible: win.navQuery.trim().length > 0
+                        anchors { top: pageHeader.bottom; left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16; topMargin: 12 }
+                        clip: true
+                        spacing: 4
+                        model: win.searchResults
+                        currentIndex: win.selectedResult
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        delegate: Rectangle {
+                            id: resRow
+                            required property var modelData
+                            required property int index
+                            readonly property bool selected: index === win.selectedResult
+
+                            width: resultsList.width
+                            height: 52
+                            radius: 10
+                            color: selected
+                                ? Appearance.colors.colSecondaryContainer
+                                : (resMouse.containsMouse ? Appearance.colors.colLayer2 : Appearance.colors.colLayer1)
+                            border.width: 1
+                            border.color: selected ? "transparent" : Appearance.colors.colLayer0Border
+
+                            RowLayout {
+                                anchors { fill: parent; leftMargin: 16; rightMargin: 16 }
+                                spacing: 14
+
+                                MaterialSymbol {
+                                    text: resRow.modelData.icon
+                                    iconSize: 20
+                                    rotation: resRow.modelData.iconRotation ?? 0
+                                    color: resRow.selected ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colPrimary
+                                }
+
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 2
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: resRow.modelData.label
+                                        font.family: Appearance.fontFamily
+                                        font.pixelSize: 13
+                                        color: resRow.selected ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurface
+                                        elide: Text.ElideRight
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: resRow.modelData.sub
+                                        font.family: Appearance.fontFamily
+                                        font.pixelSize: 12
+                                        color: Appearance.colors.colOnSurfaceVariant
+                                        elide: Text.ElideRight
+                                    }
+                                }
+
+                                MaterialSymbol {
+                                    visible: resRow.selected
+                                    text: "keyboard_return"
+                                    iconSize: 18
+                                    color: Appearance.colors.colOnSecondaryContainer
+                                }
+                            }
+
+                            MouseArea {
+                                id: resMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onEntered: win.selectedResult = resRow.index
+                                onClicked: win.openPage(resRow.modelData.key)
+                            }
                         }
                     }
                 }

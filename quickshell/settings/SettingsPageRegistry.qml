@@ -7,7 +7,7 @@ import Quickshell
 Singleton {
     id: root
 
-    // Matches iNiR SettingsPageRegistry categories/icons/descriptions minus dropped families & bloat.
+    // Matches user's active iNiR SettingsPageRegistry order minus dropped families & bloat.
     readonly property var sections: [
         {
             label: "Essentials",
@@ -21,20 +21,20 @@ Singleton {
                 { key: "themes", name: "Themes", icon: "palette", desc: "Colors, fonts, styles", source: "pages/ThemesPage.qml" },
                 { key: "effects", name: "Effects", icon: "blur_on", desc: "Blur, glass, motion and rendering policy", source: "pages/EffectsPage.qml" },
                 { key: "wallpapers", name: "Wallpaper", icon: "texture", desc: "Source, motion, screens, effects", source: "pages/WallpapersPage.qml" },
+                { key: "panels", name: "Panels", icon: "bottom_app_bar", desc: "Dock, sidebars, overview, overlays", source: "pages/PanelsPage.qml" },
+                { key: "bars", name: "Bar", icon: "toast", iconRotation: 180, desc: "Position, tray, modules", source: "pages/BarsPage.qml" },
                 { key: "widgets", name: "Widgets", icon: "widgets", desc: "Clock and desktop widgets", source: "pages/WidgetsPage.qml" }
             ]
         },
         {
             label: "Shell",
             pages: [
-                { key: "bars", name: "Bar", icon: "toast", iconRotation: 180, desc: "Position, tray, modules", source: "pages/BarsPage.qml" },
                 { key: "orbit", name: "Orbit", icon: "hub", desc: "Niri workspace navigator", source: "pages/OrbitPage.qml" },
-                { key: "shell-layout", name: "Shell Layout", icon: "dashboard_customize", desc: "Persistent shell surfaces", source: "pages/ShellLayoutPage.qml" },
-                { key: "panels", name: "Panels", icon: "bottom_app_bar", desc: "Dock, sidebars, overview, overlays", source: "pages/PanelsPage.qml" },
                 { key: "dock", name: "Dock", icon: "call_to_action", desc: "Dock style, position, behavior and indicators", source: "pages/DockPage.qml" },
                 { key: "sidebars", name: "Sidebars", icon: "side_navigation", desc: "Left and right sidebar content and behavior", source: "pages/SidebarsPage.qml" },
                 { key: "dashboard", name: "Dashboard", icon: "space_dashboard", desc: "Welcome hub panel & widgets", source: "pages/DashboardPage.qml" },
-                { key: "workspace-strip", name: "Workspace Strip", icon: "view_sidebar", desc: "Edge strip for workspace navigation", source: "pages/WorkspaceStripPage.qml" }
+                { key: "workspace-strip", name: "Workspace Strip", icon: "view_sidebar", desc: "Edge strip for workspace navigation", source: "pages/WorkspaceStripPage.qml" },
+                { key: "shell-layout", name: "Shell Layout", icon: "dashboard_customize", desc: "Persistent shell surfaces", source: "pages/ShellLayoutPage.qml" }
             ]
         },
         {
@@ -65,7 +65,6 @@ Singleton {
         "overlay": "shortcuts"
     })
 
-    // Lightweight search entries so typing any topic jumps right to its page.
     readonly property var searchTopics: [
         { key: "home", label: "Dark mode & color source", section: "Home" },
         { key: "themes", label: "Gogh color presets (30 themes)", section: "Themes" },

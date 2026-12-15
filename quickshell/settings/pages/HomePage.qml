@@ -12,8 +12,8 @@ ColumnLayout {
     id: root
     spacing: 24
 
-    readonly property int outer: Math.round(28 * Appearance.roundingScale)
-    readonly property int inner: Math.max(2, Math.round(4 * Appearance.roundingScale))
+    readonly property int outer: Appearance.rounding.normal
+    readonly property int inner: Appearance.rounding.normal
     readonly property bool wide: root.width >= 640
     property bool dndActive: Notifications.silent
 
@@ -21,8 +21,8 @@ ColumnLayout {
     GridLayout {
         Layout.fillWidth: true
         columns: root.wide ? 2 : 1
-        columnSpacing: 2
-        rowSpacing: 2
+        columnSpacing: 6
+        rowSpacing: 6
 
         // Left: Wallpaper card
         Rectangle {
@@ -33,11 +33,10 @@ ColumnLayout {
             Layout.preferredHeight: root.wide ? -1 : Math.round(root.width * 9 / 16)
             Layout.minimumHeight: 210
             clip: true
-            color: Appearance.colors.colSurfaceContainerHigh
-            topLeftRadius: root.outer
-            bottomLeftRadius: root.wide ? root.outer : root.inner
-            topRightRadius: root.wide ? root.inner : root.outer
-            bottomRightRadius: root.inner
+            color: Appearance.colors.colLayer2
+            radius: root.outer
+            border.width: 1
+            border.color: Appearance.colors.colLayer0Border
 
             Image {
                 anchors.fill: parent
@@ -132,17 +131,16 @@ ColumnLayout {
         // Right: Mode + Color stacked HeroTiles
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
+            spacing: 6
 
             // Mode tile
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: modeCol.implicitHeight + 28
-                color: Appearance.colors.colSurfaceContainerHigh
-                topLeftRadius: root.inner
-                topRightRadius: root.wide ? root.outer : root.inner
-                bottomLeftRadius: root.inner
-                bottomRightRadius: root.inner
+                color: Appearance.colors.colLayer2
+                radius: root.outer
+                border.width: 1
+                border.color: Appearance.colors.colLayer0Border
 
                 ColumnLayout {
                     id: modeCol
@@ -172,11 +170,10 @@ ColumnLayout {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: colorCol.implicitHeight + 28
-                color: Appearance.colors.colSurfaceContainerHigh
-                topLeftRadius: root.inner
-                topRightRadius: root.inner
-                bottomLeftRadius: root.wide ? root.inner : root.outer
-                bottomRightRadius: root.outer
+                color: Appearance.colors.colLayer2
+                radius: root.outer
+                border.width: 1
+                border.color: Appearance.colors.colLayer0Border
 
                 ColumnLayout {
                     id: colorCol
@@ -281,8 +278,10 @@ ColumnLayout {
                         ? Appearance._mix(Appearance.colors.colOnPrimaryContainer, Appearance.colors.colPrimaryContainer, 0.08)
                         : Appearance.colors.colPrimaryContainer)
                     : (dayMouse.containsMouse
-                        ? Appearance._mix(Appearance.colors.colOnSurface, Appearance.colors.colSurfaceContainerHigh, 0.08)
-                        : Appearance.colors.colSurfaceContainerHigh)
+                        ? Appearance._mix(Appearance.colors.colOnSurface, Appearance.colors.colLayer2, 0.08)
+                        : Appearance.colors.colLayer2)
+                border.width: day.on ? 0 : 1
+                border.color: Appearance.colors.colLayer0Border
 
                 Behavior on radius { enabled: Appearance.animationsEnabled; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                 Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: 130 } }
@@ -383,6 +382,7 @@ ColumnLayout {
     // ── Quick Bar & Surfaces ──
     SectionCard {
         title: "Surfaces"
+        icon: "toolbar"
 
         SettingChoice {
             icon: "toolbar"

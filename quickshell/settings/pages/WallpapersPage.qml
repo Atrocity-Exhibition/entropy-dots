@@ -43,10 +43,10 @@ ColumnLayout {
         title: "Skew Switcher Geometry"
         icon: "view_week"
 
-        SettingSlider { icon: "height"; label: "Card height"; configKey: "wallpaper.skew.cardHeight"; from: 220; to: 520; stepSize: 10; unit: " px"; defaultValue: 360 }
-        SettingSlider { icon: "width"; label: "Collapsed slice width"; configKey: "wallpaper.skew.sliceWidth"; from: 60; to: 180; stepSize: 5; unit: " px"; defaultValue: 110 }
-        SettingSlider { icon: "aspect_ratio"; label: "Focused card width"; configKey: "wallpaper.skew.expandedWidth"; from: 320; to: 720; stepSize: 10; unit: " px"; defaultValue: 520 }
-        SettingSlider { icon: "line_curve"; label: "Skew slant"; configKey: "wallpaper.skew.skewExtent"; from: 0; to: 64; stepSize: 2; unit: " px"; defaultValue: 34 }
+        SettingSlider { icon: "height"; label: "Base card height"; configKey: "wallpaper.skew.cardHeight"; from: 260; to: 680; stepSize: 10; unit: " px"; defaultValue: 520 }
+        SettingSlider { icon: "width"; label: "Collapsed slice width"; configKey: "wallpaper.skew.sliceWidth"; from: 60; to: 220; stepSize: 5; unit: " px"; defaultValue: 135 }
+        SettingSlider { icon: "aspect_ratio"; label: "Focused card width"; configKey: "wallpaper.skew.expandedWidth"; from: 420; to: 1200; stepSize: 10; unit: " px"; defaultValue: 924 }
+        SettingSlider { icon: "line_curve"; label: "Skew slant"; configKey: "wallpaper.skew.skewExtent"; from: 0; to: 64; stepSize: 1; unit: " px"; defaultValue: 35 }
     }
 
     SectionCard {

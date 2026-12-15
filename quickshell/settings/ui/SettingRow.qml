@@ -15,21 +15,15 @@ Rectangle {
     property bool tileTop: true
     property bool tileBottom: true
 
-    readonly property int outerRadius: Math.min(20, Math.round(20 * Appearance.roundingScale))
-    readonly property int innerRadius: Math.min(outerRadius, Math.max(2, Math.round(4 * Appearance.roundingScale)))
-
     Layout.fillWidth: true
-    implicitHeight: Math.max(48, row.implicitHeight + 20)
-    color: Appearance.colors.colSurfaceContainerHigh
-    topLeftRadius: tileTop ? outerRadius : innerRadius
-    topRightRadius: topLeftRadius
-    bottomLeftRadius: tileBottom ? outerRadius : innerRadius
-    bottomRightRadius: bottomLeftRadius
+    implicitHeight: Math.max(40, row.implicitHeight + 14)
+    color: "transparent"
+    radius: Appearance.rounding.small
 
     RowLayout {
         id: row
-        anchors { fill: parent; leftMargin: 16; rightMargin: 16; topMargin: 10; bottomMargin: 10 }
-        spacing: 16
+        anchors { fill: parent; leftMargin: 12; rightMargin: 12; topMargin: 7; bottomMargin: 7 }
+        spacing: 12
 
         MaterialSymbol {
             visible: root.icon.length > 0

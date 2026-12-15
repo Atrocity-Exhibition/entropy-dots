@@ -18,29 +18,24 @@ Rectangle {
 
     signal activated()
 
-    readonly property int outerRadius: Math.min(20, Math.round(20 * Appearance.roundingScale))
-    readonly property int innerRadius: Math.min(outerRadius, Math.max(2, Math.round(4 * Appearance.roundingScale)))
-    readonly property color baseColor: Appearance.colors.colSurfaceContainerHigh
+    readonly property color baseColor: Appearance.colors.colLayer1
     readonly property color controlBg: Appearance.darkMode
         ? Appearance.colors.colSurfaceBright
         : Appearance.colors.colSurfaceContainerHighest
 
     Layout.fillWidth: true
-    implicitHeight: Math.max(48, row.implicitHeight + 20)
-    topLeftRadius: tileTop ? outerRadius : innerRadius
-    topRightRadius: topLeftRadius
-    bottomLeftRadius: tileBottom ? outerRadius : innerRadius
-    bottomRightRadius: bottomLeftRadius
+    implicitHeight: Math.max(44, row.implicitHeight + 16)
+    radius: Appearance.rounding.small
     color: rowMouse.pressed
         ? Appearance._mix(Appearance.colors.colOnSurface, baseColor, 0.12)
-        : (rowMouse.containsMouse ? Appearance._mix(Appearance.colors.colOnSurface, baseColor, 0.08) : baseColor)
+        : (rowMouse.containsMouse ? Appearance._mix(Appearance.colors.colOnSurface, baseColor, 0.08) : "transparent")
 
     Behavior on color { enabled: Appearance.animationsEnabled; ColorAnimation { duration: 120 } }
 
     RowLayout {
         id: row
-        anchors { fill: parent; leftMargin: 16; rightMargin: 16; topMargin: 10; bottomMargin: 10 }
-        spacing: 16
+        anchors { fill: parent; leftMargin: 12; rightMargin: 12; topMargin: 8; bottomMargin: 8 }
+        spacing: 12
 
         MaterialSymbol {
             visible: root.icon.length > 0
