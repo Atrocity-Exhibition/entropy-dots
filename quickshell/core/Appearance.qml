@@ -8,7 +8,7 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property string themesPath: Quickshell.shellPath("../defaults/themes.json")
+    readonly property string themesPath: Config.repoRoot + "/defaults/themes.json"
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/entropy-dots/theme"
     readonly property string generatedPalettePath: stateDir + "/palette.json"
 

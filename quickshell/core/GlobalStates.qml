@@ -29,12 +29,18 @@ Singleton {
     // Transient OSD state
     property bool osdOpen: false
     property string osdKind: "volume" // "volume" | "mic" | "brightness"
+    property real osdBrightness: 1.0
 
     function showOsd(kind: string): void {
         if (!(Config.options?.panels?.osd ?? true)) return
         osdKind = kind
         osdOpen = true
         osdHideTimer.restart()
+    }
+
+    function showBrightness(fraction: real): void {
+        osdBrightness = Math.max(0, Math.min(1, fraction))
+        showOsd("brightness")
     }
 
     Timer {

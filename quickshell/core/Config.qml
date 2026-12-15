@@ -10,7 +10,25 @@ Singleton {
 
     readonly property string configDir: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/entropy-dots"
     readonly property string configPath: configDir + "/config.json"
-    readonly property string defaultsPath: Quickshell.shellPath("../defaults/config.json")
+    readonly property string repoHintPath: configDir + "/repo_path"
+
+    FileView {
+        id: repoHintFile
+        path: root.repoHintPath
+        blockLoading: true
+        printErrors: false
+    }
+
+    // Works both via `qs -p <repo>/quickshell` and symlinked `qs -c entropy-dots`
+    readonly property string repoRoot: {
+        const envRepo = Quickshell.env("ENTROPY_REPO") ?? ""
+        if (envRepo.length > 0) return envRepo
+        // Calling .text() with blockLoading avoids the un-preloaded `loaded === false` trap.
+        const hinted = repoHintFile.text().trim()
+        if (hinted.length > 0) return hinted
+        return Quickshell.shellPath("..")
+    }
+    readonly property string defaultsPath: repoRoot + "/defaults/config.json"
 
     property bool ready: false
     property var defaults: ({})
@@ -31,6 +49,7 @@ Singleton {
             }
             userConfig.reload()
         }
+        onLoadFailed: userConfig.reload()
     }
 
     FileView {
