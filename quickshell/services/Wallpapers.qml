@@ -64,4 +64,12 @@ Singleton {
         const clean = path.startsWith("file://") ? path.slice(7) : path
         Config.setValue("wallpaper.folder", clean)
     }
+
+    function random(): void {
+        const n = folderModel.count
+        if (n <= 0) return
+        const idx = n === 1 ? 0 : Math.floor(Math.random() * n)
+        const p = folderModel.get(idx, "filePath")
+        if (p) apply(String(p))
+    }
 }

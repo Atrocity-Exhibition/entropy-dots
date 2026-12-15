@@ -133,6 +133,7 @@ ShellRoot {
         target: "wallpaper"
         function apply(path: string): void { Wallpapers.apply(path) }
         function setFolder(path: string): void { Wallpapers.setFolder(path) }
+        function random(): void { Wallpapers.random() }
     }
 
     IpcHandler {
