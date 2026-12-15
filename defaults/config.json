@@ -74,10 +74,10 @@
     "pauseOnBattery": true,
     "backdropBlur": true,
     "skew": {
-      "cardHeight": 360,
-      "sliceWidth": 110,
-      "expandedWidth": 520,
-      "skewExtent": 34
+      "cardHeight": 520,
+      "sliceWidth": 135,
+      "expandedWidth": 924,
+      "skewExtent": 35
     }
   },
   "panels": {

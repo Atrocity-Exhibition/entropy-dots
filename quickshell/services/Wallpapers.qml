@@ -25,8 +25,10 @@ Singleton {
         id: folderModel
         folder: Qt.resolvedUrl("file://" + root.folder)
         nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif"]
-        showDirs: false
-        sortField: FolderListModel.Name
+        showDirs: true
+        showDotAndDotDot: false
+        showDirsFirst: true
+        sortField: FolderListModel.Time
     }
 
     Process {
@@ -65,11 +67,20 @@ Singleton {
         Config.setValue("wallpaper.folder", clean)
     }
 
+    function navigateUp(): void {
+        const clean = root.folder.replace(/\/+$/, "")
+        const idx = clean.lastIndexOf("/")
+        setFolder(idx > 0 ? clean.slice(0, idx) : "/")
+    }
+
     function random(): void {
-        const n = folderModel.count
-        if (n <= 0) return
-        const idx = n === 1 ? 0 : Math.floor(Math.random() * n)
-        const p = folderModel.get(idx, "filePath")
-        if (p) apply(String(p))
+        const imgs = []
+        for (let i = 0; i < folderModel.count; ++i) {
+            if (!(folderModel.get(i, "fileIsDir") ?? false))
+                imgs.push(folderModel.get(i, "filePath"))
+        }
+        if (imgs.length === 0) return
+        const pick = imgs[Math.floor(Math.random() * imgs.length)]
+        if (pick) apply(String(pick))
     }
 }
