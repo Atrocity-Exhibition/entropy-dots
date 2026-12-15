@@ -1,0 +1,50 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// 80 — Layer rules
+// ─────────────────────────────────────────────────────────────────────────────
+// Docs: https://niri-wm.github.io/niri/Configuration:-Layer-Rules
+//
+// Layer-shell surfaces are used by bars, panels, wallpaper renderers, and
+// overlays. iNiR uses them for its backdrop wallpaper surfaces.
+//
+// place-within-backdrop = true tells Niri to render the surface behind
+// windows but above the compositor background, so iNiR's wallpaper shows
+// between the desktop background color and the tiled windows.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// iNiR "ii" family backdrop (wallpaper surface).
+layer-rule {
+    match namespace="quickshell:iiBackdrop"
+    place-within-backdrop true
+    opacity 1.0
+}
+
+// iNiR "waffle" family backdrop (wallpaper surface).
+layer-rule {
+    match namespace="quickshell:wBackdrop"
+    place-within-backdrop true
+    opacity 1.0
+}
+
+// Shell bars and iRiS surfaces request exact regions themselves. Regular blur sees
+// the windows beneath them. Desktop/backdrop layers keep Niri's shared xray cache.
+layer-rule {
+    match namespace="^quickshell:iris-"
+    match namespace="^quickshell:(bar|verticalBar|dock|material-frame|m3-popup|popup|controlPanel|dashboard|settingsOverlay|sidebarLeft|sidebarRight|notificationPopup|equalizer)$"
+    match namespace="^quickshell:(nihil-sheet|nihil-dock(-side)?|wStartMenu|wactionCenter|wNotificationCenter|wNotificationPopup)$"
+    background-effect {
+        xray false
+    }
+}
+
+// ── Examples ────────────────────────────────────────────────────────────────
+// Make a specific layer surface semi-transparent:
+// layer-rule {
+//     match namespace="waybar"
+//     opacity 0.9
+// }
+//
+// Block a layer surface from screen capture:
+// layer-rule {
+//     match namespace="some-private-overlay"
+//     block-out-from "screencast"
+// }

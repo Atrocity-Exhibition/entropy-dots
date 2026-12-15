@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+_inir_desktop="${XDG_CURRENT_DESKTOP:-}"
+if [[ ":${_inir_desktop,,}:" == *:jay:* ]]; then
+    _jay_display="${WAYLAND_DISPLAY:-}"
+    _jay_socket="${_jay_display%.jay}.jay"
+    [[ "$_jay_socket" == /* ]] || _jay_socket="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$_jay_socket"
+    if [[ -n "$_jay_display" && -S "$_jay_socket" ]]; then
+        if [[ "${1:-}" == run && "${2:-}" == --session ]]; then
+            export WAYLAND_DISPLAY="${_jay_display%.jay}.jay"
+            unset NIRI_SOCKET UMBRIEL_SOCKET RIN_SOCKET HYPRLAND_INSTANCE_SIGNATURE
+            if [[ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/systemd/private" ]] \
+                && ! grep -q '/inir\.service' /proc/$$/cgroup \
+                && _jay_manager_env="$(timeout 3 systemctl --user show-environment 2>/dev/null)" \
+                && grep -Eiq '^XDG_CURRENT_DESKTOP=([^:]+:)*jay(:[^:]+)*$' <<< "$_jay_manager_env" \
+                && grep -Fxq "WAYLAND_DISPLAY=${_jay_display%.jay}" <<< "$_jay_manager_env"; then
+                exec systemctl --user start inir.service
+            fi
+        elif [[ "${1:-}" == ipc || "${1:-}" == settings-window || "${1:-}" == waffle-settings-window || "${1:-}" == welcome || "${1:-}" == kill-dialog ]]; then
+            export WAYLAND_DISPLAY="${_jay_display%.jay}.jay"
+        elif [[ $# -ge 2 && "$_jay_display" != *.jay ]]; then
+            _jay_registry="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/inir/scripts/lib/ipc.json"
+            if [[ -r "$_jay_registry" ]] && jq -e --arg t "$1" --arg f "$2" 'any(.targets[]; .name == $t and any(.functions[]; .name == $f))' "$_jay_registry" >/dev/null 2>&1; then
+                export WAYLAND_DISPLAY="${_jay_display%.jay}.jay"
+            fi
+            unset _jay_registry
+        fi
+    fi
+    unset _jay_display _jay_socket _jay_manager_env
+fi
+unset _inir_desktop
+
+# The inir binary (snowarch/inir-cli) is the command; this file finds it (docs/adr/0007). It is asked for at every
+# path setup or a package may put it. INIR_BASH_LAUNCHER tells it which tree called.
+self="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/$(basename -- "${BASH_SOURCE[0]}")"
+if [[ -z "${INIR_CLI_DELEGATED:-}" ]]; then
+    for cli in "${INIR_CLI:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/inir/cli/inir" \
+               /usr/local/lib/inir/inir /usr/lib/inir/inir; do
+        [[ -n "$cli" && -f "$cli" && -x "$cli" ]] || continue
+        shopt -s execfail
+        INIR_BASH_LAUNCHER="$self" exec "$cli" "$@" || true
+        shopt -u execfail
+    done
+fi
+
+# No binary runs here, or one older than this tree handed the command back. Setup brings the right one.
+unset INIR_CLI_DELEGATED INIR_BASH_LAUNCHER
+case "${1:-}" in
+    setup) shift ;;
+    install|reinstall|update|doctor|rollback|uninstall) ;;
+    *)
+        echo "inir: '${1:-menu}' needs the inir binary that comes with this version, and it is not here. Run: inir update" >&2
+        exit 1
+        ;;
+esac
+root="$(dirname -- "$(dirname -- "$(readlink -f "$self")")")"
+for dir in "$root" "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/inir" \
+           /usr/local/share/quickshell/inir /usr/share/quickshell/inir; do
+    [[ -x "$dir/setup" && -f "$dir/shell.qml" ]] || continue
+    INIR_INVOKED_FROM="$PWD"
+    export INIR_INVOKED_FROM
+    cd -- "$dir"
+    exec ./setup "$@"
+done
+echo "inir: no iNiR found to run setup from; run ./setup install in your iNiR checkout" >&2
+exit 1

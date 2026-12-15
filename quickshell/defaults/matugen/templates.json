@@ -1,0 +1,24 @@
+{
+  "templates": [
+    {
+      "name": "kde_colors",
+      "input": "kde/color.txt",
+      "output": "~/.local/state/quickshell/user/generated/color.txt"
+    },
+    {
+      "name": "wallpaper",
+      "input": "wallpaper.txt",
+      "output": "~/.local/state/quickshell/user/generated/wallpaper/path.txt"
+    },
+    {
+      "name": "firefox_materialfox",
+      "input": "firefox/materialfox.css",
+      "output": "~/.local/state/quickshell/user/generated/firefox-materialfox.css"
+    },
+    {
+      "name": "steam_millennium_material",
+      "input": "steam/millennium-material.css",
+      "output": "~/.local/state/quickshell/user/generated/steam-millennium-material.css"
+    }
+  ]
+}

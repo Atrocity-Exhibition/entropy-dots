@@ -1,0 +1,20 @@
+{
+  "commit": "b0f97e4d7",
+  "dependencies": "setup",
+  "installMode": "repo-copy",
+  "install_mode": "repo-copy",
+  "installedAt": "2026-12-15T11:02:19+05:30",
+  "installed_at": "2026-12-15T11:02:19+05:30",
+  "packageManager": "",
+  "packageName": "",
+  "packageUpdateHint": "",
+  "package_manager": "",
+  "package_name": "",
+  "package_update_hint": "",
+  "repoPath": "/home/entropy/inir",
+  "repo_path": "/home/entropy/inir",
+  "source": "setup-update",
+  "updateStrategy": "repo-setup",
+  "update_strategy": "repo-setup",
+  "version": "3.2.1"
+}
