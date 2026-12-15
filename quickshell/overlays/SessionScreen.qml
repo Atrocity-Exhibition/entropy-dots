@@ -11,7 +11,15 @@ Scope {
 
     readonly property var actions: [
         { label: "Lock", run: () => { GlobalStates.sessionOpen = false; GlobalStates.lockOpen = true } },
-        { label: "Suspend", run: () => { GlobalStates.sessionOpen = false; Quickshell.execDetached(["systemctl", "suspend"]) } },
+        {
+            label: "Suspend",
+            run: () => {
+                GlobalStates.sessionOpen = false
+                if (Config.options?.system?.security?.lockBeforeSleep ?? true)
+                    GlobalStates.lockOpen = true
+                Quickshell.execDetached(["systemctl", "suspend"])
+            }
+        },
         { label: "Logout", run: () => { GlobalStates.sessionOpen = false; Quickshell.execDetached(["niri", "msg", "action", "quit", "--skip-confirmation"]) } },
         { label: "Reboot", run: () => { GlobalStates.sessionOpen = false; Quickshell.execDetached(["systemctl", "reboot"]) } },
         { label: "Poweroff", run: () => { GlobalStates.sessionOpen = false; Quickshell.execDetached(["systemctl", "poweroff"]) } }
@@ -30,7 +38,7 @@ Scope {
 
             Rectangle {
                 anchors.fill: parent
-                color: Qt.rgba(0, 0, 0, 0.55)
+                color: Qt.rgba(0, 0, 0, Appearance.scrimOpacity + 0.15)
                 focus: true
                 Keys.onEscapePressed: GlobalStates.sessionOpen = false
 

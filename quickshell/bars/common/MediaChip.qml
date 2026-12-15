@@ -6,8 +6,9 @@ import qs.services
 
 Rectangle {
     id: root
-    property int maxWidth: 200
-    visible: Mpris.title.length > 0
+    property int maxWidth: Config.options?.bar?.media?.maxWidth ?? 220
+    readonly property bool alwaysVisible: Config.options?.bar?.media?.alwaysVisible ?? false
+    visible: alwaysVisible || MprisService.title.length > 0
     implicitWidth: Math.min(maxWidth, label.implicitWidth + 20)
     implicitHeight: 24
     radius: Appearance.rounding.full
@@ -23,9 +24,11 @@ Rectangle {
             rightMargin: 10
         }
         elide: Text.ElideRight
-        color: Mpris.playing ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+        color: MprisService.playing ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
         font.pixelSize: 12
-        text: (Mpris.playing ? "▶ " : "⏸ ") + Mpris.title
+        text: MprisService.title.length > 0
+            ? ((MprisService.playing ? "▶ " : "⏸ ") + MprisService.title)
+            : "No media"
     }
 
     MouseArea {
@@ -33,9 +36,9 @@ Rectangle {
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
         onClicked: mouse => {
-            if (mouse.button === Qt.RightButton) Mpris.next()
-            else if (mouse.button === Qt.MiddleButton) Mpris.previous()
-            else Mpris.togglePlaying()
+            if (mouse.button === Qt.RightButton) MprisService.next()
+            else if (mouse.button === Qt.MiddleButton) MprisService.previous()
+            else MprisService.togglePlaying()
         }
     }
 }

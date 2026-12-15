@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.core
 import qs.services
 import qs.settings.ui
@@ -34,7 +35,7 @@ ColumnLayout {
             label: "Open Skew Wallpaper Switcher"
             buttonText: "Open"
             accent: true
-            onActivated: GlobalStates.wallpaperSwitcherOpen = true
+            onActivated: Quickshell.execDetached(["entropy", "ipc", "wallpaperSwitcher", "open"])
         }
     }
 
@@ -49,7 +50,7 @@ ColumnLayout {
     }
 
     SectionCard {
-        title: "Transitions & Backdrop"
+        title: "awww Transitions"
         icon: "transition_fade"
 
         SettingChoice {
@@ -60,8 +61,5 @@ ColumnLayout {
             choices: ["grow", "fade", "wipe", "outer", "random", "none"]
         }
         SettingSlider { icon: "timer"; label: "Transition duration"; configKey: "wallpaper.transitionDurationMs"; from: 0; to: 2000; stepSize: 50; unit: " ms"; defaultValue: 600 }
-        SettingSwitch { icon: "monitor"; label: "Per-monitor wallpapers"; configKey: "wallpaper.multiMonitor"; defaultValue: false }
-        SettingSwitch { icon: "battery_saver"; label: "Pause animated wallpapers on battery"; configKey: "wallpaper.pauseOnBattery"; defaultValue: true }
-        SettingSwitch { icon: "blur_on"; label: "Backdrop blur for overview/lock"; configKey: "wallpaper.backdropBlur"; defaultValue: true }
     }
 }

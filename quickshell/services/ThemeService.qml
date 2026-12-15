@@ -10,7 +10,7 @@ Singleton {
     id: root
 
     readonly property string scriptPath: Quickshell.shellPath("../scripts/entropy-theme")
-    readonly property bool applyTargets: Config.options?.appearance?.applyTargets ?? false
+    readonly property bool applyTargets: Config.options?.appearance?.applyTargets ?? true
     property bool busy: false
     property string lastError: ""
 
@@ -30,6 +30,12 @@ Singleton {
         }
     }
 
+    function _targetsArg(): string {
+        const cfg = Config.options?.advanced?.targets ?? {}
+        const all = ["foot", "gtk", "nvim", "niri", "fastfetch"]
+        return all.filter(k => cfg[k] !== false).join(",")
+    }
+
     function applyCurrent(): void {
         if (!Config.ready) return
         const matchWall = Config.options?.appearance?.matchWallpaper ?? false
@@ -40,11 +46,14 @@ Singleton {
         const args = [root.scriptPath]
         if (matchWall && wall.length > 0) {
             args.push("--wallpaper", wall)
-            if (!dark) args.push("--light")
         } else {
             args.push("--preset", preset)
         }
-        if (root.applyTargets) args.push("--apply")
+        args.push(dark ? "--dark" : "--light")
+        if (root.applyTargets) {
+            args.push("--apply")
+            args.push("--targets", root._targetsArg())
+        }
 
         root.busy = true
         themeRunner.exec(args)

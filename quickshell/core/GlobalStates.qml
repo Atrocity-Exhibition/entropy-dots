@@ -31,6 +31,7 @@ Singleton {
     property string osdKind: "volume" // "volume" | "mic" | "brightness"
 
     function showOsd(kind: string): void {
+        if (!(Config.options?.panels?.osd ?? true)) return
         osdKind = kind
         osdOpen = true
         osdHideTimer.restart()
@@ -38,11 +39,15 @@ Singleton {
 
     Timer {
         id: osdHideTimer
-        interval: 1600
+        interval: Config.options?.panels?.osdTimeoutMs ?? 1600
         onTriggered: root.osdOpen = false
     }
 
     function toggleOrbit(): void {
+        if (!(Config.options?.orbit?.enable ?? true)) {
+            toggleOverview()
+            return
+        }
         if (overviewOpen && overviewMode === "orbit") {
             overviewOpen = false
         } else {
@@ -52,6 +57,7 @@ Singleton {
     }
 
     function toggleOverview(): void {
+        if (!(Config.options?.panels?.overview ?? true)) return
         if (overviewOpen && overviewMode === "overview") {
             overviewOpen = false
         } else {

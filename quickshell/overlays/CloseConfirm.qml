@@ -18,7 +18,7 @@ Scope {
             NiriService.action(["close-window"])
             return
         }
-        if (!(Config.options?.closeConfirm?.enable ?? false)) {
+        if (!(Config.options?.system?.closeConfirm?.enable ?? false)) {
             NiriService.action(["close-window", "--id", String(win.id)])
             return
         }

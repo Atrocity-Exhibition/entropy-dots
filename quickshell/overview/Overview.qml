@@ -21,9 +21,11 @@ Scope {
         )).slice(0, 12)
     }
 
-    // Optional Orbit hot corner on primary/focused screen
-    readonly property bool hotCornerEnabled: Config.options?.orbit?.hotCornerEnable ?? true
+    readonly property bool orbitEnabled: Config.options?.orbit?.enable ?? true
+    readonly property bool hotCornerEnabled: orbitEnabled && (Config.options?.orbit?.hotCornerEnable ?? true)
     readonly property string hotCorner: Config.options?.orbit?.hotCorner ?? "bottomRight"
+    readonly property int hotCornerDwellMs: Config.options?.orbit?.hotCornerDwellMs ?? 0
+    readonly property real orbitScrimOpacity: (Config.options?.orbit?.scrimDim ?? 35) / 100.0
 
     LazyLoader {
         active: root.hotCornerEnabled && !GlobalStates.overviewOpen && !GlobalStates.lockOpen
@@ -35,17 +37,34 @@ Scope {
                 left: root.hotCorner.endsWith("Left")
                 right: root.hotCorner.endsWith("Right")
             }
-            implicitWidth: 10
-            implicitHeight: 10
+            implicitWidth: 6
+            implicitHeight: 6
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "quickshell:entropy-orbit-corner"
             WlrLayershell.layer: WlrLayer.Overlay
 
-            HoverHandler {
-                onHoveredChanged: if (hovered) {
+            Timer {
+                id: dwellTimer
+                interval: Math.max(0, root.hotCornerDwellMs)
+                onTriggered: {
                     GlobalStates.overviewMode = "orbit"
                     GlobalStates.overviewOpen = true
+                }
+            }
+
+            HoverHandler {
+                onHoveredChanged: {
+                    if (hovered) {
+                        if (root.hotCornerDwellMs <= 0) {
+                            GlobalStates.overviewMode = "orbit"
+                            GlobalStates.overviewOpen = true
+                        } else {
+                            dwellTimer.restart()
+                        }
+                    } else {
+                        dwellTimer.stop()
+                    }
                 }
             }
         }
@@ -65,7 +84,7 @@ Scope {
 
             Rectangle {
                 anchors.fill: parent
-                color: Qt.rgba(0, 0, 0, 0.55)
+                color: Qt.rgba(0, 0, 0, GlobalStates.overviewMode === "orbit" ? root.orbitScrimOpacity : Appearance.scrimOpacity)
                 Keys.onEscapePressed: GlobalStates.overviewOpen = false
 
                 MouseArea {
@@ -73,14 +92,12 @@ Scope {
                     onClicked: GlobalStates.overviewOpen = false
                 }
 
-                // Orbit View
                 OrbitView {
                     visible: GlobalStates.overviewMode === "orbit"
                     anchors.fill: parent
                     screenName: win.screen?.name ?? ""
                 }
 
-                // Standard App/Overview Launcher
                 Rectangle {
                     visible: GlobalStates.overviewMode !== "orbit"
                     anchors.centerIn: parent

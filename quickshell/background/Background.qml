@@ -9,38 +9,19 @@ import qs.services
 Scope {
     id: root
 
+    // Fallback backdrop only when no wallpaper is configured (awww renders wallpapers)
     Variants {
-        model: Quickshell.screens
+        model: Wallpapers.currentWallpaper.length === 0 ? Quickshell.screens : []
 
         PanelWindow {
-            id: win
             required property ShellScreen modelData
-            screen: win.modelData
+            screen: modelData
             color: Appearance.colors.colLayer0
-
-            anchors {
-                top: true
-                bottom: true
-                left: true
-                right: true
-            }
-
+            anchors { top: true; bottom: true; left: true; right: true }
             WlrLayershell.namespace: "quickshell:entropy-background"
             WlrLayershell.layer: WlrLayer.Background
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
-
-            readonly property string wallPath: Wallpapers.currentWallpaper
-            readonly property bool hasImage: wallPath.length > 0 && !/\.(mp4|webm)$/i.test(wallPath)
-
-            Image {
-                anchors.fill: parent
-                visible: win.hasImage
-                source: win.hasImage ? ("file://" + win.wallPath) : ""
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                smooth: true
-            }
         }
     }
 }

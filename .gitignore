@@ -3,6 +3,9 @@
 .cache/
 .obsidian/
 repomix-output.xml
+.config/foot/entropy-colors.ini
+.config/niri/config.d/95-entropy-colors.kdl
+.config/fish/fish_variables
 *.lock
 *.bak
 *.old

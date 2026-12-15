@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+SELF_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+SCRIPT_DIR="$(cd -- "$(dirname -- "$SELF_PATH")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 QS_DIR="${ENTROPY_QS_DIR:-$REPO_ROOT/quickshell}"
 
@@ -15,6 +16,7 @@ Usage: entropy <command> [args...]
   theme [args...]             Run entropy-theme generator
   terminal                    Launch terminal (foot)
   browser                     Launch browser (zen-browser / xdg-open)
+  brightness <up|down>        Adjust screen brightness via brightnessctl
   ipc <target> <fn> [args...] Call Quickshell IPC handler
   <target> <fn> [args...]     Shorthand for `ipc`
 EOF
@@ -25,6 +27,7 @@ EOF
     ;;
   settings)
     shift
+    export ENTROPY_STANDALONE_WINDOW=1
     if [ "${1:-}" != "" ]; then
       export ENTROPY_SETTINGS_PAGE="$1"
     fi
@@ -42,6 +45,14 @@ EOF
       exec zen-browser
     fi
     exec xdg-open "about:blank"
+    ;;
+  brightness)
+    shift
+    case "${1:-}" in
+      up|increment) exec brightnessctl set 5%+ ;;
+      down|decrement) exec brightnessctl set 5%- ;;
+      *) echo "Usage: entropy brightness <up|down>" >&2; exit 1 ;;
+    esac
     ;;
   ipc)
     shift

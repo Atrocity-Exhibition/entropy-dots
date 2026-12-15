@@ -36,10 +36,8 @@ ColumnLayout {
         title: "Indicators & Apps"
         icon: "apps"
 
-        SettingSwitch { icon: "invert_colors"; label: "Monochrome icons"; configKey: "dock.monochromeIcons"; defaultValue: false }
         SettingSwitch { icon: "splitscreen"; label: "Separate pinned from running apps"; configKey: "dock.separatePinnedFromRunning"; defaultValue: true }
         SettingSwitch { icon: "fiber_manual_record"; label: "Show running window dots"; configKey: "dock.showWindowDots"; defaultValue: true }
-        SettingSwitch { icon: "preview"; label: "Hover window previews"; configKey: "dock.hoverPreview"; defaultValue: true }
         SettingText {
             icon: "push_pin"
             label: "Pinned app IDs (comma-separated)"
@@ -47,6 +45,6 @@ ColumnLayout {
             textValue: (Config.options?.dock?.pinned ?? ["org.gnome.Nautilus", "foot", "zen-browser"]).join(", ")
             onCommitted: v => Config.setValue("dock.pinned", v.split(",").map(s => s.trim()).filter(Boolean))
         }
-        SettingText { icon: "monitor"; label: "Allowed screens (empty = all)"; placeholder: "eDP-1"; configKey: "dock.screens" }
+        SettingText { icon: "monitor"; label: "Allowed screens (empty = all)"; placeholder: "eDP-1, HDMI-A-1"; configKey: "dock.screens" }
     }
 }

@@ -66,11 +66,22 @@ Singleton {
         } else if (ev.WorkspaceActivated) {
             const id = ev.WorkspaceActivated.id
             const focused = ev.WorkspaceActivated.focused ?? false
-            root.workspaces = root.workspaces.map(ws => Object.assign({}, ws, {
-                is_active: ws.id === id ? true : (focused ? false : ws.is_active),
-                is_focused: focused ? ws.id === id : ws.is_focused
-            }))
+            const target = root.workspaces.find(ws => ws.id === id)
+            const targetOutput = target?.output ?? ""
+            root.workspaces = root.workspaces.map(ws => {
+                const sameOutput = !targetOutput || !ws.output || ws.output === targetOutput
+                return Object.assign({}, ws, {
+                    is_active: sameOutput ? (ws.id === id) : ws.is_active,
+                    is_focused: focused ? (ws.id === id) : ws.is_focused
+                })
+            })
             root._syncFocus()
+        } else if (ev.WorkspaceActiveWindowChanged) {
+            const id = ev.WorkspaceActiveWindowChanged.workspace_id
+            const winId = ev.WorkspaceActiveWindowChanged.active_window_id ?? null
+            root.workspaces = root.workspaces.map(ws =>
+                ws.id === id ? Object.assign({}, ws, { active_window_id: winId }) : ws
+            )
         } else if (ev.WindowsChanged) {
             root.windows = ev.WindowsChanged.windows ?? []
             root._syncActiveWindow()
@@ -112,11 +123,14 @@ Singleton {
     }
 
     function action(args: var): void {
-        const cmd = ["niri", "msg", "action"].concat(args)
-        actionProc.exec(cmd)
+        actionProc.exec(["niri", "msg", "action"].concat(args))
     }
 
-    function focusWorkspace(idx: int): void {
+    function focusWorkspace(idx: int, outputName = ""): void {
+        if (outputName && outputName !== root.currentOutput) {
+            Quickshell.execDetached(["sh", "-c", "niri msg action focus-monitor \"$1\" && niri msg action focus-workspace \"$2\"", "sh", outputName, String(idx)])
+            return
+        }
         action(["focus-workspace", String(idx)])
     }
 

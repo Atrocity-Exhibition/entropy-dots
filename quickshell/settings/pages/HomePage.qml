@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.core
 import qs.services
 import qs.settings.ui
@@ -136,7 +137,7 @@ ColumnLayout {
             description: "Open the parallelogram wallpaper selector"
             buttonText: "Open"
             accent: true
-            onActivated: GlobalStates.wallpaperSwitcherOpen = true
+            onActivated: Quickshell.execDetached(["entropy", "ipc", "wallpaperSwitcher", "open"])
         }
     }
 }

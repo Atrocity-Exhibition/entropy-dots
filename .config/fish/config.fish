@@ -36,6 +36,9 @@ if status is-interactive
 
     alias clear "printf '\033[2J\033[3J\033[1;1H'"
     alias q 'entropy run'
+    if test -f ~/.local/state/entropy-dots/theme/fastfetch-merged.jsonc
+        alias fastfetch 'command fastfetch -c ~/.local/state/entropy-dots/theme/fastfetch-merged.jsonc'
+    end
 end
 
 fish_add_path ~/.local/bin

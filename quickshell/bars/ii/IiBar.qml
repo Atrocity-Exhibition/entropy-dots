@@ -13,16 +13,18 @@ Scope {
 
     readonly property bool island: (Config.options?.bar?.style ?? "classic") === "island"
     readonly property string position: (Config.options?.bar?.position ?? "top") === "bottom" ? "bottom" : "top"
-    readonly property var screenFilter: Config.options?.bar?.screens ?? []
+    readonly property int barHeight: Config.options?.bar?.height ?? 38
+    readonly property bool autoHide: Config.options?.bar?.autoHide ?? false
 
     Variants {
-        model: Quickshell.screens.filter(s => root.screenFilter.length === 0 || root.screenFilter.includes(s.name))
+        model: Quickshell.screens.filter(s => Config.matchesScreen(Config.options?.bar?.screens, s.name))
 
         PanelWindow {
             id: win
             required property ShellScreen modelData
             screen: win.modelData
-            visible: GlobalStates.barOpen
+            property bool hovered: false
+            readonly property bool shown: GlobalStates.barOpen && (!root.autoHide || hovered)
 
             anchors {
                 top: root.position === "top"
@@ -37,15 +39,17 @@ Scope {
                 right: root.island ? 10 : 0
             }
 
-            implicitHeight: root.island ? 40 : 38
-            exclusiveZone: root.island ? 48 : 38
-            color: root.island ? "transparent" : Appearance.colors.colLayer1
+            implicitHeight: win.shown ? (root.island ? root.barHeight + 2 : root.barHeight) : (root.autoHide && GlobalStates.barOpen ? 4 : 0)
+            exclusiveZone: root.autoHide ? 0 : (root.island ? root.barHeight + 10 : root.barHeight)
+            visible: GlobalStates.barOpen
+            color: root.island ? "transparent" : Qt.rgba(Appearance.colors.colLayer1.r, Appearance.colors.colLayer1.g, Appearance.colors.colLayer1.b, Appearance.surfaceOpacity)
             WlrLayershell.namespace: "quickshell:entropy-bar-ii"
             WlrLayershell.layer: WlrLayer.Top
 
-            // Bottom hairline for classic bar
+            HoverHandler { onHoveredChanged: win.hovered = hovered }
+
             Rectangle {
-                visible: !root.island
+                visible: !root.island && win.shown
                 anchors {
                     left: parent.left
                     right: parent.right
@@ -57,17 +61,17 @@ Scope {
             }
 
             RowLayout {
+                visible: win.shown
                 anchors.fill: parent
                 anchors.leftMargin: root.island ? 0 : 12
                 anchors.rightMargin: root.island ? 0 : 12
                 spacing: 8
 
-                // Left capsule / group
                 Rectangle {
                     implicitWidth: leftRow.implicitWidth + (root.island ? 20 : 0)
                     implicitHeight: parent.height
                     radius: root.island ? Appearance.rounding.full : 0
-                    color: root.island ? Appearance.colors.colLayer1 : "transparent"
+                    color: root.island ? Qt.rgba(Appearance.colors.colLayer1.r, Appearance.colors.colLayer1.g, Appearance.colors.colLayer1.b, Appearance.surfaceOpacity) : "transparent"
                     border.width: root.island ? 1 : 0
                     border.color: Appearance.colors.colLayer0Border
 
@@ -103,13 +107,12 @@ Scope {
 
                 Item { Layout.fillWidth: true }
 
-                // Center capsule (Media)
                 Rectangle {
-                    visible: Mpris.title.length > 0
+                    visible: MprisService.title.length > 0 || (Config.options?.bar?.media?.alwaysVisible ?? false)
                     implicitWidth: mediaChip.implicitWidth + (root.island ? 12 : 0)
                     implicitHeight: parent.height
                     radius: root.island ? Appearance.rounding.full : 0
-                    color: root.island ? Appearance.colors.colLayer1 : "transparent"
+                    color: root.island ? Qt.rgba(Appearance.colors.colLayer1.r, Appearance.colors.colLayer1.g, Appearance.colors.colLayer1.b, Appearance.surfaceOpacity) : "transparent"
                     border.width: root.island ? 1 : 0
                     border.color: Appearance.colors.colLayer0Border
 
@@ -121,12 +124,11 @@ Scope {
 
                 Item { Layout.fillWidth: true }
 
-                // Right capsule / group
                 Rectangle {
                     implicitWidth: rightRow.implicitWidth + (root.island ? 20 : 0)
                     implicitHeight: parent.height
                     radius: root.island ? Appearance.rounding.full : 0
-                    color: root.island ? Appearance.colors.colLayer1 : "transparent"
+                    color: root.island ? Qt.rgba(Appearance.colors.colLayer1.r, Appearance.colors.colLayer1.g, Appearance.colors.colLayer1.b, Appearance.surfaceOpacity) : "transparent"
                     border.width: root.island ? 1 : 0
                     border.color: Appearance.colors.colLayer0Border
 

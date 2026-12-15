@@ -14,9 +14,19 @@ Item {
     property string filterText: ""
 
     readonly property string stageMode: Config.options?.orbit?.stageMode ?? "orbital"
-    readonly property var screenWorkspaces: NiriService.workspaces.filter(
-        ws => !root.screenName || !ws.output || ws.output === root.screenName
-    )
+    readonly property int maxVisible: Config.options?.orbit?.visibleWorkspaces ?? 5
+    readonly property real coreScale: (Config.options?.orbit?.coreSizePercent ?? 48) / 48.0
+    readonly property real satScale: (Config.options?.orbit?.satelliteSizePercent ?? 42) / 42.0
+    readonly property bool showLabels: Config.options?.orbit?.showWorkspaceLabels ?? true
+    readonly property bool showWallpaper: Config.options?.orbit?.showWorkspaceWallpaper ?? true
+    readonly property bool closeOnSelect: Config.options?.orbit?.closeOnSelect ?? true
+
+    readonly property var screenWorkspaces: {
+        const list = NiriService.workspaces.filter(
+            ws => !root.screenName || !ws.output || ws.output === root.screenName
+        )
+        return list.slice(0, Math.max(1, root.maxVisible))
+    }
     readonly property var focusedWs: screenWorkspaces.find(w => w.is_focused) ?? screenWorkspaces[0] ?? null
     readonly property int focusedIdx: Math.max(0, screenWorkspaces.findIndex(w => w.id === focusedWs?.id))
 
@@ -33,7 +43,8 @@ Item {
     function stepWorkspace(delta: int): void {
         if (screenWorkspaces.length === 0) return
         const next = Math.max(0, Math.min(screenWorkspaces.length - 1, focusedIdx + delta))
-        NiriService.focusWorkspace(screenWorkspaces[next].idx)
+        const target = screenWorkspaces[next]
+        NiriService.focusWorkspace(target.idx, target.output ?? "")
     }
 
     function iconForWindow(w): string {
@@ -48,7 +59,6 @@ Item {
         anchors.margins: 36
         spacing: 20
 
-        // Focus Lens / filter bar
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
             spacing: 12
@@ -81,7 +91,7 @@ Item {
                         )
                         if (match) {
                             NiriService.focusWindow(match.id)
-                            GlobalStates.overviewOpen = false
+                            if (root.closeOnSelect) GlobalStates.overviewOpen = false
                         }
                     }
                 }
@@ -116,7 +126,6 @@ Item {
             }
         }
 
-        // Workspace Stage / Orbital Canvas
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -137,9 +146,9 @@ Item {
                         readonly property real dist: Math.abs(index - root.focusedIdx)
 
                         Layout.fillWidth: true
-                        Layout.preferredWidth: isCore ? 420 : 250
+                        Layout.preferredWidth: isCore ? Math.round(420 * root.coreScale) : Math.round(250 * root.satScale)
                         Layout.preferredHeight: root.stageMode === "orbital"
-                            ? (isCore ? 380 : Math.max(240, 340 - dist * 35))
+                            ? (isCore ? Math.round(380 * root.coreScale) : Math.round(Math.max(220, 340 - dist * 35) * root.satScale))
                             : 340
                         Layout.alignment: Qt.AlignVCenter
                         radius: Appearance.rounding.large
@@ -150,11 +159,11 @@ Item {
 
                         Behavior on Layout.preferredWidth {
                             enabled: Appearance.animationsEnabled
-                            NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+                            NumberAnimation { duration: Appearance.animDuration(200); easing.type: Easing.OutCubic }
                         }
                         Behavior on Layout.preferredHeight {
                             enabled: Appearance.animationsEnabled
-                            NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+                            NumberAnimation { duration: Appearance.animDuration(200); easing.type: Easing.OutCubic }
                         }
 
                         ColumnLayout {
@@ -163,6 +172,7 @@ Item {
                             spacing: 10
 
                             RowLayout {
+                                visible: root.showLabels
                                 Layout.fillWidth: true
                                 Text {
                                     text: "Workspace " + (wsCard.modelData.idx ?? "")
@@ -187,7 +197,7 @@ Item {
 
                                 Image {
                                     anchors.fill: parent
-                                    visible: Wallpapers.currentWallpaper.length > 0 && !/\.(mp4|webm)$/i.test(Wallpapers.currentWallpaper)
+                                    visible: root.showWallpaper && Wallpapers.currentWallpaper.length > 0
                                     source: visible ? ("file://" + Wallpapers.currentWallpaper) : ""
                                     fillMode: Image.PreserveAspectCrop
                                     opacity: 0.25
@@ -211,11 +221,7 @@ Item {
                                             RowLayout {
                                                 anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                                                 spacing: 8
-
-                                                IconImage {
-                                                    implicitSize: 18
-                                                    source: root.iconForWindow(modelData)
-                                                }
+                                                IconImage { implicitSize: 18; source: root.iconForWindow(modelData) }
                                                 Text {
                                                     text: modelData.title || modelData.app_id || "Window"
                                                     color: Appearance.colors.colOnLayer1
@@ -230,7 +236,7 @@ Item {
                                                 cursorShape: Qt.PointingHandCursor
                                                 onClicked: {
                                                     NiriService.focusWindow(modelData.id)
-                                                    GlobalStates.overviewOpen = false
+                                                    if (root.closeOnSelect) GlobalStates.overviewOpen = false
                                                 }
                                             }
                                         }
@@ -254,8 +260,8 @@ Item {
                             z: -1
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                NiriService.focusWorkspace(wsCard.modelData.idx)
-                                if (wsCard.isCore) GlobalStates.overviewOpen = false
+                                NiriService.focusWorkspace(wsCard.modelData.idx, wsCard.modelData.output ?? "")
+                                if (wsCard.isCore && root.closeOnSelect) GlobalStates.overviewOpen = false
                             }
                         }
                     }
@@ -263,7 +269,6 @@ Item {
             }
         }
 
-        // Orbit Shelf
         Rectangle {
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: shelfRow.implicitWidth + 24

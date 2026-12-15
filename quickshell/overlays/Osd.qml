@@ -42,11 +42,14 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
 
             readonly property bool isMic: GlobalStates.osdKind === "mic"
+            readonly property bool isBright: GlobalStates.osdKind === "brightness"
             readonly property real level: isMic
                 ? (Audio.micMuted ? 0 : Math.min(1, Audio.micVolume))
+                : isBright ? 1.0
                 : (Audio.muted ? 0 : Math.min(1, Audio.volume))
             readonly property string label: isMic
                 ? (Audio.micMuted ? "Mic muted" : "Mic " + Math.round(Audio.micVolume * 100) + "%")
+                : isBright ? "Brightness"
                 : (Audio.muted ? "Muted" : "Volume " + Math.round(Audio.volume * 100) + "%")
 
             Rectangle {

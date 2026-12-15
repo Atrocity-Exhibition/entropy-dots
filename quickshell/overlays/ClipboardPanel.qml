@@ -14,10 +14,11 @@ Scope {
     property var entries: []
     property string query: ""
 
+    readonly property int limit: Config.options?.panels?.clipboardLimit ?? 60
     readonly property var filtered: {
         const q = root.query.trim().toLowerCase()
-        if (q.length === 0) return root.entries.slice(0, 60)
-        return root.entries.filter(e => e.label.toLowerCase().includes(q)).slice(0, 60)
+        if (q.length === 0) return root.entries.slice(0, root.limit)
+        return root.entries.filter(e => e.label.toLowerCase().includes(q)).slice(0, root.limit)
     }
 
     Process {

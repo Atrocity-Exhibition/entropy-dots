@@ -5,20 +5,21 @@ window-rule {
 }
 
 window-rule {
+    match is-active=false
+    opacity 0.9
+}
+
+window-rule {
     match app-id=r#"^(entropy-settings|org\.quickshell)$"# title="^Settings — entropy-dots$"
     default-column-width { proportion 0.66667; }
 }
 
-// Gaming surfaces: keep eligible for direct scanout
+// Gaming surfaces: keep eligible for direct scanout and full opacity
 window-rule {
     match app-id=r#"^(gamescope|steam_app_[0-9]+|dota2|lutris|net\.lutris\..*|heroic|com\.heroicgameslauncher\.hgl|org\.prismlauncher\.PrismLauncher|minecraft|wine|wine64)$"#
     geometry-corner-radius 0
     clip-to-geometry false
-}
-
-window-rule {
-    match is-active=false
-    opacity 0.9
+    opacity 1.0
 }
 
 window-rule {

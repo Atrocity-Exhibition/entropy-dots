@@ -10,9 +10,14 @@ import qs.services
 
 RowLayout {
     id: root
-    property bool showTray: true
+    property bool showTray: Config.options?.bar?.tray?.show ?? true
     property bool compact: false
     spacing: compact ? 8 : 12
+
+    readonly property bool showSeconds: Config.options?.bar?.showClockSeconds ?? false
+    readonly property bool time12h: Config.options?.bar?.time12h ?? false
+    readonly property string scrollAction: Config.options?.bar?.rightScrollAction ?? "volume"
+    readonly property string timeFmt: (showSeconds ? (time12h ? "hh:mm:ss AP" : "hh:mm:ss") : (time12h ? "hh:mm AP" : "hh:mm"))
 
     RowLayout {
         visible: root.showTray && SystemTray.items.values.length > 0
@@ -20,18 +25,30 @@ RowLayout {
         Repeater {
             model: SystemTray.items
             delegate: MouseArea {
+                id: trayBtn
                 required property SystemTrayItem modelData
                 implicitWidth: 16
                 implicitHeight: 16
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                 cursorShape: Qt.PointingHandCursor
                 onClicked: mouse => {
-                    if (mouse.button === Qt.RightButton) modelData.secondaryActivate()
-                    else modelData.activate()
+                    if (mouse.button === Qt.RightButton) {
+                        if (modelData.hasMenu) menuAnchor.open()
+                        else modelData.secondaryActivate()
+                    } else if (mouse.button === Qt.MiddleButton) {
+                        modelData.secondaryActivate()
+                    } else {
+                        modelData.activate()
+                    }
+                }
+                QsMenuAnchor {
+                    id: menuAnchor
+                    anchor.item: trayBtn
+                    menu: trayBtn.modelData.menu
                 }
                 IconImage {
                     anchors.fill: parent
-                    source: modelData.icon
+                    source: trayBtn.modelData.icon
                 }
             }
         }
@@ -62,8 +79,12 @@ RowLayout {
             cursorShape: Qt.PointingHandCursor
             onClicked: Audio.toggleMute()
             onWheel: wheel => {
-                if (wheel.angleDelta.y > 0) Audio.incrementVolume(0.05)
-                else Audio.decrementVolume(0.05)
+                if (root.scrollAction === "volume") {
+                    if (wheel.angleDelta.y > 0) Audio.incrementVolume()
+                    else Audio.decrementVolume()
+                } else if (root.scrollAction === "workspace") {
+                    NiriService.action([wheel.angleDelta.y > 0 ? "focus-workspace-up" : "focus-workspace-down"])
+                }
             }
         }
     }
@@ -80,13 +101,13 @@ RowLayout {
         color: Appearance.colors.colOnLayer0
         font.pixelSize: 13
         font.bold: true
-        text: Qt.formatTime(new Date(), "hh:mm")
+        text: Qt.formatTime(new Date(), root.timeFmt)
 
         Timer {
-            interval: 5000
+            interval: root.showSeconds ? 1000 : 5000
             running: true
             repeat: true
-            onTriggered: clock.text = Qt.formatTime(new Date(), "hh:mm")
+            onTriggered: clock.text = Qt.formatTime(new Date(), root.timeFmt)
         }
 
         MouseArea {

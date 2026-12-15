@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import qs.core
 
 Singleton {
     id: root
@@ -18,6 +19,13 @@ Singleton {
     readonly property real micVolume: source?.audio?.volume ?? 0
     readonly property bool micMuted: source?.audio?.muted ?? false
 
+    readonly property real maxVolume: {
+        const pct = Config.options?.system?.audio?.maxVolumePercent ?? 100
+        const safe = Config.options?.system?.audio?.earbangProtection ?? true
+        return Math.max(0.1, Math.min(safe ? 1.0 : 1.5, pct / 100.0))
+    }
+    readonly property real defaultStep: Math.max(0.01, (Config.options?.system?.audio?.stepPercent ?? 5) / 100.0)
+
     PwObjectTracker {
         objects: [root.sink, root.source].filter(n => n)
     }
@@ -29,15 +37,15 @@ Singleton {
     function setVolume(value: real): void {
         if (!root.sink?.ready || !root.sink.audio) return
         root.sink.audio.muted = false
-        root.sink.audio.volume = Math.max(0, Math.min(1.5, value))
+        root.sink.audio.volume = Math.max(0, Math.min(root.maxVolume, value))
     }
 
-    function incrementVolume(step: real): void {
-        setVolume(root.volume + (step > 0 ? step : 0.05))
+    function incrementVolume(step = -1): void {
+        setVolume(root.volume + (step > 0 ? step : root.defaultStep))
     }
 
-    function decrementVolume(step: real): void {
-        setVolume(root.volume - (step > 0 ? step : 0.05))
+    function decrementVolume(step = -1): void {
+        setVolume(root.volume - (step > 0 ? step : root.defaultStep))
     }
 
     function toggleMute(): void {

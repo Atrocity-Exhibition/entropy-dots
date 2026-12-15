@@ -11,10 +11,12 @@ import qs.bars.common
 Scope {
     id: root
 
-    readonly property var screenFilter: Config.options?.bar?.screens ?? []
+    readonly property int restWidth: Config.options?.bar?.pill?.restWidth ?? 220
+    readonly property int restHeight: Config.options?.bar?.pill?.restHeight ?? 36
+    readonly property int expandedHeight: Config.options?.bar?.pill?.expandedHeight ?? 76
 
     Variants {
-        model: Quickshell.screens.filter(s => root.screenFilter.length === 0 || root.screenFilter.includes(s.name))
+        model: Quickshell.screens.filter(s => Config.matchesScreen(Config.options?.bar?.screens, s.name))
 
         Scope {
             id: mon
@@ -23,20 +25,18 @@ Scope {
             property bool hovered: false
             readonly property bool expanded: pinned || hovered
 
-            // Reserve strip so tiled windows sit below the rest pill
             PanelWindow {
                 screen: mon.modelData
-                visible: GlobalStates.barOpen
+                visible: GlobalStates.barOpen && !(Config.options?.bar?.autoHide ?? false)
                 anchors { top: true; left: true; right: true }
                 implicitHeight: 1
-                exclusiveZone: 44
+                exclusiveZone: root.restHeight + 8
                 color: "transparent"
                 WlrLayershell.namespace: "quickshell:entropy-pill-reserve"
                 WlrLayershell.layer: WlrLayer.Background
                 mask: Region {}
             }
 
-            // Morphing top-center pill
             PanelWindow {
                 id: pillWin
                 screen: mon.modelData
@@ -48,31 +48,28 @@ Scope {
                 WlrLayershell.namespace: "quickshell:entropy-pill"
                 WlrLayershell.layer: WlrLayer.Top
 
-                implicitWidth: mon.expanded ? Math.max(460, expandedContent.implicitWidth + 32) : Math.max(220, compactContent.implicitWidth + 28)
-                implicitHeight: mon.expanded ? 76 : 36
+                implicitWidth: mon.expanded ? Math.max(460, expandedContent.implicitWidth + 32) : Math.max(root.restWidth, compactContent.implicitWidth + 28)
+                implicitHeight: mon.expanded ? root.expandedHeight : root.restHeight
 
                 Behavior on implicitWidth {
                     enabled: Appearance.animationsEnabled
-                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: Appearance.animDuration(180); easing.type: Easing.OutCubic }
                 }
                 Behavior on implicitHeight {
                     enabled: Appearance.animationsEnabled
-                    NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: Appearance.animDuration(180); easing.type: Easing.OutCubic }
                 }
 
                 Rectangle {
                     anchors.fill: parent
                     radius: mon.expanded ? Appearance.rounding.large : Appearance.rounding.full
-                    color: Appearance.colors.colLayer1
+                    color: Qt.rgba(Appearance.colors.colLayer1.r, Appearance.colors.colLayer1.g, Appearance.colors.colLayer1.b, Appearance.surfaceOpacity)
                     border.width: 1
                     border.color: mon.pinned ? Appearance.colors.colPrimary : Appearance.colors.colLayer0Border
                     clip: true
 
-                    HoverHandler {
-                        onHoveredChanged: mon.hovered = hovered
-                    }
+                    HoverHandler { onHoveredChanged: mon.hovered = hovered }
 
-                    // Compact rest state
                     RowLayout {
                         id: compactContent
                         visible: !mon.expanded
@@ -84,14 +81,10 @@ Scope {
                         StatusCluster { showTray: false; compact: true }
                     }
 
-                    // Expanded pill drawer
                     ColumnLayout {
                         id: expandedContent
                         visible: mon.expanded
-                        anchors {
-                            fill: parent
-                            margins: 12
-                        }
+                        anchors { fill: parent; margins: 12 }
                         spacing: 8
 
                         RowLayout {
@@ -99,7 +92,7 @@ Scope {
                             spacing: 12
 
                             WorkspacesStrip { screenName: mon.modelData.name }
-                            MediaChip { maxWidth: 220 }
+                            MediaChip {}
                             Item { Layout.fillWidth: true }
                             StatusCluster {}
                         }

@@ -5,16 +5,17 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.core
-import qs.services
 import qs.bars.common
 
 Scope {
     id: root
 
-    readonly property var screenFilter: Config.options?.bar?.screens ?? []
+    readonly property bool hoverExpand: Config.options?.bar?.iris?.hoverExpand ?? true
+    readonly property string shape: Config.options?.bar?.iris?.shape ?? "auto"
+    readonly property int notchRadius: shape === "square" ? 4 : (shape === "round" ? 24 : Appearance.rounding.large)
 
     Variants {
-        model: Quickshell.screens.filter(s => root.screenFilter.length === 0 || root.screenFilter.includes(s.name))
+        model: Quickshell.screens.filter(s => Config.matchesScreen(Config.options?.bar?.screens, s.name))
 
         PanelWindow {
             id: win
@@ -24,11 +25,11 @@ Scope {
 
             property bool hovered: false
             property bool pinned: false
-            readonly property bool expanded: hovered || pinned
+            readonly property bool expanded: (root.hoverExpand && hovered) || pinned
 
             anchors { top: true }
             color: "transparent"
-            exclusiveZone: 32
+            exclusiveZone: (Config.options?.bar?.autoHide ?? false) ? 0 : 32
             WlrLayershell.namespace: "quickshell:entropy-bar-iris"
             WlrLayershell.layer: WlrLayer.Top
 
@@ -37,30 +38,26 @@ Scope {
 
             Behavior on implicitWidth {
                 enabled: Appearance.animationsEnabled
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Appearance.animDuration(180); easing.type: Easing.OutCubic }
             }
             Behavior on implicitHeight {
                 enabled: Appearance.animationsEnabled
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Appearance.animDuration(180); easing.type: Easing.OutCubic }
             }
 
-            // Notch surface: flat top edge fused to screen edge, rounded bottom corners
             Rectangle {
                 anchors.fill: parent
-                color: Appearance.colors.colLayer0
-                bottomLeftRadius: Appearance.rounding.large
-                bottomRightRadius: Appearance.rounding.large
+                color: Qt.rgba(Appearance.colors.colLayer0.r, Appearance.colors.colLayer0.g, Appearance.colors.colLayer0.b, Appearance.surfaceOpacity)
+                bottomLeftRadius: root.notchRadius
+                bottomRightRadius: root.notchRadius
                 topLeftRadius: 0
                 topRightRadius: 0
                 border.width: 1
                 border.color: win.pinned ? Appearance.colors.colPrimary : Appearance.colors.colLayer0Border
                 clip: true
 
-                HoverHandler {
-                    onHoveredChanged: win.hovered = hovered
-                }
+                HoverHandler { onHoveredChanged: win.hovered = hovered }
 
-                // Cover the top border line so the notch fuses cleanly with the monitor edge
                 Rectangle {
                     anchors { top: parent.top; left: parent.left; right: parent.right }
                     height: 1
@@ -81,11 +78,7 @@ Scope {
                 RowLayout {
                     id: expandedRow
                     visible: win.expanded
-                    anchors {
-                        fill: parent
-                        leftMargin: 18
-                        rightMargin: 18
-                    }
+                    anchors { fill: parent; leftMargin: 18; rightMargin: 18 }
                     spacing: 12
 
                     Text {
@@ -101,10 +94,8 @@ Scope {
                     }
 
                     WorkspacesStrip { screenName: win.modelData.name }
-                    MediaChip { maxWidth: 200 }
-
+                    MediaChip {}
                     Item { Layout.fillWidth: true }
-
                     StatusCluster {}
 
                     Text {

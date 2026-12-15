@@ -13,40 +13,82 @@ Singleton {
     readonly property string defaultsPath: Quickshell.shellPath("../defaults/config.json")
 
     property bool ready: false
+    property var defaults: ({})
     property var options: ({})
+    property string _lastSavedJson: ""
 
     signal configChanged()
-
-    FileView {
-        id: userConfig
-        path: root.configPath
-        watchChanges: true
-        printErrors: false
-        onLoaded: root._applyText(userConfig.text())
-        onLoadFailed: err => {
-            // Fall back to repo defaults until a user config exists
-            defaultConfig.reload()
-        }
-        onFileChanged: userConfig.reload()
-    }
 
     FileView {
         id: defaultConfig
         path: root.defaultsPath
         printErrors: false
         onLoaded: {
-            if (!root.ready) root._applyText(defaultConfig.text())
+            try {
+                root.defaults = JSON.parse(defaultConfig.text())
+            } catch (e) {
+                console.warn("[Config] invalid defaults/config.json:", e)
+            }
+            userConfig.reload()
         }
     }
 
-    function _applyText(raw: string): void {
-        if (!raw || raw.trim().length === 0) return
-        try {
-            root.options = JSON.parse(raw)
+    FileView {
+        id: userConfig
+        path: root.configPath
+        watchChanges: true
+        printErrors: false
+        onLoaded: root._applyUserText(userConfig.text())
+        onLoadFailed: {
+            root.options = root._deepMerge(root.defaults, {})
             root.ready = true
             root.configChanged()
-        } catch (e) {
-            console.warn("[Config] invalid JSON:", e)
+        }
+        onFileChanged: userConfig.reload()
+    }
+
+    function _isObj(v): bool {
+        return v !== null && typeof v === "object" && !Array.isArray(v)
+    }
+
+    function _deepMerge(base, over): var {
+        const out = Array.isArray(base) ? base.slice() : Object.assign({}, base)
+        if (!_isObj(over)) return out
+        for (const k of Object.keys(over)) {
+            if (_isObj(over[k]) && _isObj(out[k]))
+                out[k] = _deepMerge(out[k], over[k])
+            else
+                out[k] = over[k]
+        }
+        return out
+    }
+
+    function _applyUserText(raw: string): void {
+        if (!raw || raw.trim().length === 0) {
+            root.options = root._deepMerge(root.defaults, {})
+        } else {
+            if (raw.trim() === root._lastSavedJson.trim() && root.ready)
+                return
+            try {
+                const parsed = JSON.parse(raw)
+                root.options = root._deepMerge(root.defaults, parsed)
+            } catch (e) {
+                console.warn("[Config] invalid user config.json:", e)
+                root.options = root._deepMerge(root.defaults, {})
+            }
+        }
+        root.ready = true
+        root.configChanged()
+    }
+
+    Timer {
+        id: writeTimer
+        interval: 180
+        onTriggered: {
+            const text = JSON.stringify(root.options, null, 2) + "\n"
+            root._lastSavedJson = text.trim()
+            Quickshell.execDetached(["mkdir", "-p", root.configDir])
+            userConfig.setText(text)
         }
     }
 
@@ -73,7 +115,15 @@ Singleton {
         }
         cur[parts[parts.length - 1]] = value
         root.options = next
-        userConfig.setText(JSON.stringify(next, null, 2) + "\n")
+        writeTimer.restart()
         root.configChanged()
+    }
+
+    function matchesScreen(filterValue, screenName: string): bool {
+        if (!filterValue) return true
+        const list = Array.isArray(filterValue)
+            ? filterValue.map(s => String(s).trim()).filter(Boolean)
+            : String(filterValue).split(",").map(s => s.trim()).filter(Boolean)
+        return list.length === 0 || list.includes(screenName)
     }
 }

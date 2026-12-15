@@ -4,45 +4,52 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
+import qs.core
 
 Singleton {
     id: root
 
     property list<var> list: []
-    readonly property list<var> popupList: list.filter(n => n.popup)
+    readonly property list<var> popupList: (Config.options?.panels?.notifications ?? true) ? list.filter(n => n.popup) : []
     property bool silent: false
     property int unread: 0
+    readonly property bool isStandaloneWindow: (Quickshell.env("ENTROPY_STANDALONE_WINDOW") ?? "") === "1"
 
-    NotificationServer {
-        id: server
-        actionsSupported: true
-        bodyHyperlinksSupported: true
-        bodyImagesSupported: true
-        bodyMarkupSupported: true
-        bodySupported: true
-        imageSupported: true
-        keepOnReload: false
-        persistenceSupported: true
+    // Only the primary shell process registers as the D-Bus NotificationServer
+    LazyLoader {
+        active: !root.isStandaloneWindow
+        NotificationServer {
+            actionsSupported: true
+            bodyHyperlinksSupported: true
+            bodyImagesSupported: true
+            bodyMarkupSupported: true
+            bodySupported: true
+            imageSupported: true
+            keepOnReload: false
+            persistenceSupported: true
 
-        onNotification: notification => {
-            notification.tracked = true
-            const entry = {
-                id: notification.id,
-                notification: notification,
-                appName: notification.appName ?? "",
-                appIcon: notification.appIcon ?? "",
-                summary: notification.summary ?? "",
-                body: notification.body ?? "",
-                image: notification.image ?? "",
-                urgency: notification.urgency,
-                actions: notification.actions ?? [],
-                popup: !root.silent,
-                time: Date.now()
+            onNotification: notification => {
+                notification.tracked = true
+                const entry = {
+                    id: notification.id,
+                    notification: notification,
+                    appName: notification.appName ?? "",
+                    appIcon: notification.appIcon ?? "",
+                    summary: notification.summary ?? "",
+                    body: notification.body ?? "",
+                    image: notification.image ?? "",
+                    urgency: notification.urgency,
+                    actions: notification.actions ?? [],
+                    popup: !root.silent,
+                    time: Date.now()
+                }
+                root.list = [entry].concat(root.list)
+                root.unread += 1
+                if (entry.popup && !(notification.hints?.resident ?? false)) {
+                    const ms = Config.options?.panels?.notificationTimeoutMs ?? 5000
+                    popupTimeout.createObject(root, { notifId: notification.id, interval: ms })
+                }
             }
-            root.list = [entry].concat(root.list)
-            root.unread += 1
-            if (entry.popup && !(notification.hints?.resident ?? false))
-                popupTimeout.createObject(root, { notifId: notification.id })
         }
     }
 

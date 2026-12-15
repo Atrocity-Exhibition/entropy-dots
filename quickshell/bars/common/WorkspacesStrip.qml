@@ -11,9 +11,16 @@ RowLayout {
     property bool compact: false
     spacing: compact ? 4 : 6
 
-    readonly property var outputWorkspaces: NiriService.workspaces.filter(
-        ws => !root.screenName || !ws.output || ws.output === root.screenName
-    )
+    readonly property bool perMonitor: Config.options?.bar?.workspaces?.perMonitor ?? true
+    readonly property int maxShown: Config.options?.bar?.workspaces?.shown ?? 5
+    readonly property bool alwaysShowNumbers: Config.options?.bar?.workspaces?.alwaysShowNumbers ?? true
+
+    readonly property var outputWorkspaces: {
+        const list = NiriService.workspaces.filter(
+            ws => !root.perMonitor || !root.screenName || !ws.output || ws.output === root.screenName
+        )
+        return list.slice(0, Math.max(1, root.maxShown))
+    }
 
     Repeater {
         model: root.outputWorkspaces
@@ -35,10 +42,11 @@ RowLayout {
 
             Behavior on implicitWidth {
                 enabled: Appearance.animationsEnabled
-                NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Appearance.animDuration(140); easing.type: Easing.OutCubic }
             }
 
             Text {
+                visible: root.alwaysShowNumbers || pill.focused
                 anchors.centerIn: parent
                 text: String(pill.modelData.idx ?? "")
                 color: pill.focused ? Appearance.colors.colLayer0 : Appearance.colors.colOnLayer1
@@ -49,7 +57,7 @@ RowLayout {
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: NiriService.focusWorkspace(pill.modelData.idx)
+                onClicked: NiriService.focusWorkspace(pill.modelData.idx, pill.modelData.output ?? "")
             }
         }
     }

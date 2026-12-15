@@ -33,17 +33,20 @@ ffmpeg
 foot
 fish
 fastfetch
+neovim
 starship
 eza
 zoxide
 fzf
 atuin
 bat
+fd
 yazi
 nautilus
 ripgrep
 jq
 python
+xdg-utils
 
 # Wallpaper, Clipboard, Capture & Hardware
 awww

@@ -19,8 +19,6 @@ ColumnLayout {
             configKey: "appearance.applyTargets"
             defaultValue: true
         }
-        SettingSlider { icon: "contrast"; label: "Accent color strength"; configKey: "advanced.colorStrength"; from: 0.2; to: 1.0; stepSize: 0.05; defaultValue: 0.65 }
-        SettingSlider { icon: "terminal"; label: "Terminal saturation"; configKey: "advanced.terminalSaturation"; from: 0.2; to: 1.0; stepSize: 0.05; defaultValue: 0.75 }
 
         SettingSwitch { icon: "terminal"; label: "Foot terminal target"; configKey: "advanced.targets.foot"; defaultValue: true }
         SettingSwitch { icon: "folder"; label: "GTK 3/4 (Nautilus) target"; configKey: "advanced.targets.gtk"; defaultValue: true }

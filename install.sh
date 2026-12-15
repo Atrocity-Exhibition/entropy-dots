@@ -87,7 +87,10 @@ link_configs() {
   backup_and_link "$REPO_ROOT/quickshell" "$cfg_home/quickshell/entropy-dots"
   backup_and_link "$REPO_ROOT/scripts/entropy" "$local_bin/entropy"
 
-  run mkdir -p "$cfg_home/gtk-3.0" "$cfg_home/gtk-4.0" "$cfg_home/nvim/lua"
+  run mkdir -p "$cfg_home/gtk-3.0" "$cfg_home/gtk-4.0" "$cfg_home/nvim/lua" "$cfg_home/niri/config.d"
+  if [[ ! -e "$cfg_home/niri/config.d/95-entropy-colors.kdl" ]]; then
+    run touch "$cfg_home/niri/config.d/95-entropy-colors.kdl"
+  fi
   echo "Generating initial theme drop-ins (gruvbox-dark)..."
   if ! $DRY_RUN; then
     "$REPO_ROOT/scripts/entropy-theme" --preset gruvbox-dark --apply

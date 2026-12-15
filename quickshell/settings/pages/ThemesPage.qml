@@ -153,23 +153,8 @@ ColumnLayout {
     }
 
     SectionCard {
-        title: "Styles & Typography"
+        title: "Typography & Rounding"
         icon: "format_paint"
-
-        SettingChoice {
-            icon: "style"
-            label: "Surface Style"
-            configKey: "appearance.style"
-            defaultValue: "material"
-            choices: [
-                { id: "material", label: "Material" },
-                { id: "editorial", label: "Editorial" },
-                { id: "aurora", label: "Aurora" },
-                { id: "liquid", label: "Liquid" },
-                { id: "angel", label: "Angel" },
-                { id: "regalia", label: "Regalia" }
-            ]
-        }
 
         SettingChoice {
             icon: "font_download"

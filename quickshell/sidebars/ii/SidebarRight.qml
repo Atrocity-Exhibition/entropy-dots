@@ -11,8 +11,12 @@ import qs.services
 Scope {
     id: root
 
+    readonly property int panelWidth: Config.options?.sidebars?.rightWidth ?? 360
+    readonly property var widgets: Config.options?.sidebars?.widgets ?? ["week", "media", "controls", "note"]
+
     LazyLoader {
         active: GlobalStates.sidebarRightOpen
+            && Config.matchesScreen(Config.options?.sidebars?.screens, (NiriService.currentOutput || ""))
 
         PanelWindow {
             anchors { top: true; bottom: true; left: true; right: true }
@@ -40,9 +44,9 @@ Scope {
                         right: parent.right
                         margins: 12
                     }
-                    width: 360
+                    width: root.panelWidth
                     radius: Appearance.rounding.large
-                    color: Appearance.colors.colLayer1
+                    color: Qt.rgba(Appearance.colors.colLayer1.r, Appearance.colors.colLayer1.g, Appearance.colors.colLayer1.b, Appearance.surfaceOpacity)
                     border.width: 1
                     border.color: Appearance.colors.colLayer0Border
 
@@ -75,8 +79,8 @@ Scope {
                             }
                         }
 
-                        // Quick Toggles Grid
                         GridLayout {
+                            visible: root.widgets.includes("controls")
                             Layout.fillWidth: true
                             columns: 2
                             columnSpacing: 8
@@ -115,9 +119,8 @@ Scope {
                             }
                         }
 
-                        // Media Card
                         Rectangle {
-                            visible: Mpris.title.length > 0
+                            visible: root.widgets.includes("media") && MprisService.title.length > 0
                             Layout.fillWidth: true
                             implicitHeight: mediaCol.implicitHeight + 20
                             radius: Appearance.rounding.normal
@@ -129,7 +132,7 @@ Scope {
                                 spacing: 6
 
                                 Text {
-                                    text: Mpris.title
+                                    text: MprisService.title
                                     color: Appearance.colors.colOnLayer1
                                     font.pixelSize: 13
                                     font.bold: true
@@ -137,8 +140,8 @@ Scope {
                                     Layout.fillWidth: true
                                 }
                                 Text {
-                                    visible: Mpris.artist.length > 0
-                                    text: Mpris.artist
+                                    visible: MprisService.artist.length > 0
+                                    text: MprisService.artist
                                     color: Appearance.colors.colSubtext
                                     font.pixelSize: 11
                                     elide: Text.ElideRight
@@ -150,25 +153,24 @@ Scope {
                                         text: "⏮"
                                         color: Appearance.colors.colOnLayer1
                                         font.pixelSize: 14
-                                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Mpris.previous() }
+                                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: MprisService.previous() }
                                     }
                                     Text {
-                                        text: Mpris.playing ? "⏸" : "▶"
+                                        text: MprisService.playing ? "⏸" : "▶"
                                         color: Appearance.colors.colPrimary
                                         font.pixelSize: 16
-                                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Mpris.togglePlaying() }
+                                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: MprisService.togglePlaying() }
                                     }
                                     Text {
                                         text: "⏭"
                                         color: Appearance.colors.colOnLayer1
                                         font.pixelSize: 14
-                                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Mpris.next() }
+                                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: MprisService.next() }
                                     }
                                 }
                             }
                         }
 
-                        // Notifications Inbox
                         RowLayout {
                             Layout.fillWidth: true
                             Text {

@@ -11,6 +11,9 @@ Scope {
     id: root
 
     readonly property bool enabled: Config.options?.dashboard?.enable ?? true
+    readonly property real widthRatio: Config.options?.dashboard?.widthRatio ?? 0.62
+    readonly property bool showHeader: Config.options?.dashboard?.showHeader ?? true
+    readonly property bool showPowerButtons: Config.options?.dashboard?.showPowerButtons ?? true
 
     LazyLoader {
         active: root.enabled && GlobalStates.dashboardOpen
@@ -25,7 +28,7 @@ Scope {
 
             Rectangle {
                 anchors.fill: parent
-                color: Qt.rgba(0, 0, 0, 0.38)
+                color: Qt.rgba(0, 0, 0, Appearance.scrimOpacity)
                 focus: true
                 Keys.onEscapePressed: GlobalStates.dashboardOpen = false
 
@@ -36,10 +39,10 @@ Scope {
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: Math.min(parent.width - 80, 760)
+                    width: Math.min(parent.width - 80, Math.round(parent.width * root.widthRatio))
                     implicitHeight: dashCol.implicitHeight + 40
                     radius: Appearance.rounding.large
-                    color: Appearance.colors.colLayer1
+                    color: Qt.rgba(Appearance.colors.colLayer1.r, Appearance.colors.colLayer1.g, Appearance.colors.colLayer1.b, Appearance.surfaceOpacity)
                     border.width: 1
                     border.color: Appearance.colors.colLayer0Border
 
@@ -51,6 +54,7 @@ Scope {
                         spacing: 16
 
                         RowLayout {
+                            visible: root.showHeader
                             Layout.fillWidth: true
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -81,7 +85,6 @@ Scope {
                             columnSpacing: 12
                             rowSpacing: 12
 
-                            // Card 1: Audio & System
                             Rectangle {
                                 Layout.fillWidth: true
                                 implicitHeight: 110
@@ -108,7 +111,6 @@ Scope {
                                 }
                             }
 
-                            // Card 2: Media
                             Rectangle {
                                 Layout.fillWidth: true
                                 implicitHeight: 110
@@ -120,23 +122,22 @@ Scope {
                                     spacing: 6
                                     Text { text: "Media"; color: Appearance.colors.colPrimary; font.bold: true; font.pixelSize: 12 }
                                     Text {
-                                        text: Mpris.title.length > 0 ? Mpris.title : "Nothing playing"
+                                        text: MprisService.title.length > 0 ? MprisService.title : "Nothing playing"
                                         color: Appearance.colors.colOnLayer1
                                         font.pixelSize: 12
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
                                     }
                                     Text {
-                                        visible: Mpris.title.length > 0
-                                        text: Mpris.playing ? "⏸ Pause" : "▶ Play"
+                                        visible: MprisService.title.length > 0
+                                        text: MprisService.playing ? "⏸ Pause" : "▶ Play"
                                         color: Appearance.colors.colPrimary
                                         font.pixelSize: 12
-                                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Mpris.togglePlaying() }
+                                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: MprisService.togglePlaying() }
                                     }
                                 }
                             }
 
-                            // Card 3: Notifications & Quick Actions
                             Rectangle {
                                 Layout.fillWidth: true
                                 implicitHeight: 110
@@ -160,6 +161,19 @@ Scope {
                                             onClicked: {
                                                 GlobalStates.dashboardOpen = false
                                                 GlobalStates.toggleOrbit()
+                                            }
+                                        }
+                                    }
+                                    Text {
+                                        visible: root.showPowerButtons
+                                        text: "Session Menu"
+                                        color: Appearance.colors.colSubtext; font.pixelSize: 12
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                GlobalStates.dashboardOpen = false
+                                                GlobalStates.sessionOpen = true
                                             }
                                         }
                                     }

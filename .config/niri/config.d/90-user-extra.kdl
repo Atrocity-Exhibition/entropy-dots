@@ -1,5 +1,5 @@
 binds {
     Mod+Alt+O repeat=false {
-        spawn-sh "/home/entropy/Work/ai-overview/toggle-ai-overview.sh"
+        spawn-sh "[ -x \"$HOME/Work/ai-overview/toggle-ai-overview.sh\" ] && \"$HOME/Work/ai-overview/toggle-ai-overview.sh\""
     }
 }

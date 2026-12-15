@@ -11,6 +11,8 @@ import qs.services
 Scope {
     id: root
 
+    readonly property string pos: Config.options?.panels?.notificationPosition ?? "topRight"
+
     LazyLoader {
         active: Notifications.popupList.length > 0
 
@@ -21,12 +23,16 @@ Scope {
             implicitHeight: Math.min(600, column.implicitHeight + 16)
 
             anchors {
-                top: true
-                right: true
+                top: root.pos.startsWith("top")
+                bottom: root.pos.startsWith("bottom")
+                right: root.pos.endsWith("Right")
+                left: root.pos.endsWith("Left")
             }
             margins {
                 top: 16
+                bottom: 16
                 right: 16
+                left: 16
             }
 
             WlrLayershell.namespace: "quickshell:entropy-notifications"

@@ -21,14 +21,14 @@ binds {
     Mod+Return { spawn "entropy" "terminal"; }
     Super+E { spawn "nautilus"; }
     Super+B { spawn "entropy" "browser"; }
-    Mod+o { spawn-sh "foot opencode /home/entropy/Work"; }
-    Mod+Shift+g { spawn-sh "foot -D /home/entropy/Work agy"; }
+    Mod+o { spawn-sh "foot opencode $HOME/Work"; }
+    Mod+Shift+g { spawn-sh "foot -D $HOME/Work agy"; }
 
     // Windows
     Mod+Q repeat=false allow-inhibiting=false { spawn "entropy" "closeConfirm" "trigger"; }
     Mod+D { maximize-column; }
     Mod+F { fullscreen-window; }
-    Mod+A repeat=false { spawn "/home/entropy/.local/bin/niri-float-toggle"; }
+    Mod+A repeat=false { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
     // Columns and sizes
@@ -121,8 +121,8 @@ binds {
     XF86AudioMicMute     allow-when-locked=true { spawn "entropy" "audio" "micMute"; }
     Mod+Shift+M          { spawn "entropy" "audio" "mute"; }
 
-    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "set" "5%+"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "entropy" "brightness" "up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "entropy" "brightness" "down"; }
 
     XF86AudioPlay  { spawn "entropy" "mpris" "playPause"; }
     XF86AudioPause { spawn "entropy" "mpris" "playPause"; }

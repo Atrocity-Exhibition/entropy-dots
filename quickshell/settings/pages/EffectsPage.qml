@@ -30,25 +30,9 @@ ColumnLayout {
     }
 
     SectionCard {
-        title: "Blur, Transparency & Glass"
+        title: "Transparency, Scrim & Power"
         icon: "blur_on"
 
-        SettingSwitch {
-            icon: "blur_circular"
-            label: "Enable background blur"
-            configKey: "appearance.blur"
-            defaultValue: true
-        }
-        SettingSlider {
-            icon: "blur_linear"
-            label: "Blur strength"
-            configKey: "appearance.blurStrength"
-            from: 0
-            to: 100
-            stepSize: 5
-            unit: "%"
-            defaultValue: 70
-        }
         SettingSwitch {
             icon: "opacity"
             label: "Surface transparency"
@@ -76,8 +60,7 @@ ColumnLayout {
         }
         SettingSwitch {
             icon: "battery_saver"
-            label: "Low-power rendering policy"
-            description: "Disable blur and heavy effects to save battery"
+            label: "Low-power mode (disable animations & blur)"
             configKey: "appearance.lowPower"
             defaultValue: false
         }

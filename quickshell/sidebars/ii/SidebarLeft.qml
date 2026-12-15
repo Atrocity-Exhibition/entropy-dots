@@ -13,6 +13,8 @@ Scope {
     id: root
 
     property string query: ""
+    readonly property int panelWidth: Config.options?.sidebars?.leftWidth ?? 360
+    readonly property bool showWindows: Config.options?.sidebars?.showWindowsInLeft ?? true
     readonly property var filteredApps: {
         const q = root.query.trim().toLowerCase()
         const all = (DesktopEntries.applications.values ?? []).filter(a => !a.noDisplay)
@@ -26,6 +28,7 @@ Scope {
 
     LazyLoader {
         active: GlobalStates.sidebarLeftOpen
+            && Config.matchesScreen(Config.options?.sidebars?.screens, (NiriService.currentOutput || ""))
 
         PanelWindow {
             id: win
@@ -53,9 +56,9 @@ Scope {
                         left: parent.left
                         margins: 12
                     }
-                    width: 360
+                    width: root.panelWidth
                     radius: Appearance.rounding.large
-                    color: Appearance.colors.colLayer1
+                    color: Qt.rgba(Appearance.colors.colLayer1.r, Appearance.colors.colLayer1.g, Appearance.colors.colLayer1.b, Appearance.surfaceOpacity)
                     border.width: 1
                     border.color: Appearance.colors.colLayer0Border
 
@@ -123,9 +126,8 @@ Scope {
                             }
                         }
 
-                        // Open Windows quick list
                         ColumnLayout {
-                            visible: root.query.length === 0 && NiriService.windows.length > 0
+                            visible: root.showWindows && root.query.length === 0 && NiriService.windows.length > 0
                             Layout.fillWidth: true
                             spacing: 4
 

@@ -41,7 +41,7 @@ Scope {
                     RowLayout {
                         Layout.fillWidth: true
                         Text {
-                            text: Mpris.activePlayer?.identity || "Media"
+                            text: MprisService.activePlayer?.identity || "Media"
                             color: Appearance.colors.colPrimary
                             font.pixelSize: 11
                             font.bold: true
@@ -59,7 +59,7 @@ Scope {
                     }
 
                     Text {
-                        text: Mpris.title.length > 0 ? Mpris.title : "Nothing playing"
+                        text: MprisService.title.length > 0 ? MprisService.title : "Nothing playing"
                         color: Appearance.colors.colOnLayer0
                         font.pixelSize: 15
                         font.bold: true
@@ -68,8 +68,8 @@ Scope {
                     }
 
                     Text {
-                        visible: Mpris.artist.length > 0
-                        text: Mpris.artist
+                        visible: MprisService.artist.length > 0
+                        text: MprisService.artist
                         color: Appearance.colors.colSubtext
                         font.pixelSize: 12
                         elide: Text.ElideRight
@@ -82,9 +82,9 @@ Scope {
 
                         Repeater {
                             model: [
-                                { text: "⏮", run: () => Mpris.previous() },
-                                { text: Mpris.playing ? "⏸" : "▶", run: () => Mpris.togglePlaying() },
-                                { text: "⏭", run: () => Mpris.next() }
+                                { text: "⏮", run: () => MprisService.previous() },
+                                { text: MprisService.playing ? "⏸" : "▶", run: () => MprisService.togglePlaying() },
+                                { text: "⏭", run: () => MprisService.next() }
                             ]
                             delegate: Rectangle {
                                 required property var modelData

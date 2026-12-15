@@ -27,30 +27,34 @@ ShellRoot {
     readonly property var _notifications: Notifications
     readonly property var _wallpapers: Wallpapers
     readonly property var _theme: ThemeService
-    readonly property var _mpris: Mpris
+    readonly property var _mpris: MprisService
     readonly property var _battery: Battery
 
     readonly property string barStyle: Config.options?.bar?.style ?? "classic"
 
-    // Never hot-reload while the session lock is held
     Binding {
         target: Quickshell
         property: "watchFiles"
         value: !GlobalStates.lockOpen
     }
 
+    function _onReadyBoot(): void {
+        ThemeService.applyCurrent()
+        Wallpapers.restore()
+    }
+
     Connections {
         target: Config
         function onReadyChanged(): void {
-            if (Config.ready) ThemeService.applyCurrent()
+            if (Config.ready) root._onReadyBoot()
         }
     }
 
     Component.onCompleted: {
-        if (Config.ready) ThemeService.applyCurrent()
+        if (Config.ready) root._onReadyBoot()
     }
 
-    // Core surfaces (Phase 2)
+    // Core surfaces
     Background {}
     Osd {}
     NotificationPopups {}
@@ -59,7 +63,7 @@ ShellRoot {
     SessionScreen {}
     CloseConfirm { id: closeConfirm }
 
-    // Bars & primary shell (Phase 3)
+    // Bars & primary shell
     LazyLoader {
         active: Config.ready && (root.barStyle === "classic" || root.barStyle === "island")
         source: "bars/ii/IiBar.qml"
@@ -81,7 +85,7 @@ ShellRoot {
         source: "workspace-strip/WorkspaceStrip.qml"
     }
 
-    // Overview/Orbit, skew wallpaper switcher, widgets & overlays (Phase 4)
+    // Overview/Orbit, skew wallpaper switcher, widgets & overlays
     Overview {}
     DesktopWidgets {}
     LazyLoader {
@@ -140,8 +144,8 @@ ShellRoot {
 
     IpcHandler {
         target: "audio"
-        function volumeUp(): void { Audio.incrementVolume(0.05); GlobalStates.showOsd("volume") }
-        function volumeDown(): void { Audio.decrementVolume(0.05); GlobalStates.showOsd("volume") }
+        function volumeUp(): void { Audio.incrementVolume(); GlobalStates.showOsd("volume") }
+        function volumeDown(): void { Audio.decrementVolume(); GlobalStates.showOsd("volume") }
         function mute(): void { Audio.toggleMute(); GlobalStates.showOsd("volume") }
         function micMute(): void { Audio.toggleMicMute(); GlobalStates.showOsd("mic") }
     }
@@ -207,9 +211,9 @@ ShellRoot {
 
     IpcHandler {
         target: "mpris"
-        function playPause(): void { Mpris.togglePlaying() }
-        function next(): void { Mpris.next() }
-        function previous(): void { Mpris.previous() }
+        function playPause(): void { MprisService.togglePlaying() }
+        function next(): void { MprisService.next() }
+        function previous(): void { MprisService.previous() }
     }
 
     IpcHandler {
@@ -249,11 +253,8 @@ ShellRoot {
 
     IpcHandler {
         target: "settings"
-        function open(): void { GlobalStates.settingsOpen = true }
-        function toggle(): void { GlobalStates.settingsOpen = !GlobalStates.settingsOpen }
-        function openPage(key: string): void {
-            GlobalStates.settingsPageKey = key
-            GlobalStates.settingsOpen = true
-        }
+        function open(): void { Quickshell.execDetached(["entropy", "settings"]) }
+        function toggle(): void { Quickshell.execDetached(["entropy", "settings"]) }
+        function openPage(key: string): void { Quickshell.execDetached(["entropy", "settings", key]) }
     }
 }

@@ -24,16 +24,19 @@ Scope {
             Quickshell.execDetached(["pkill", "-INT", "wf-recorder"])
             root.recording = false
         } else {
-            const outDir = (Quickshell.env("HOME") || "/tmp") + "/Videos/Recordings"
+            const rawDir = Config.options?.tools?.recordingFolder ?? "~/Videos/Recordings"
+            const home = Quickshell.env("HOME") || "/tmp"
+            const outDir = rawDir.startsWith("~/") ? (home + rawDir.slice(1)) : rawDir
             const ts = Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss")
-            Quickshell.execDetached(["mkdir", "-p", outDir])
-            recProc.exec(["wf-recorder", "-f", outDir + "/rec-" + ts + ".mp4"])
+            const outFile = outDir + "/rec-" + ts + ".mp4"
+            const audioArg = (Config.options?.tools?.recordingAudio ?? true) ? " -a" : ""
+            recProc.exec(["sh", "-c", "mkdir -p \"$1\" && exec wf-recorder" + audioArg + " -f \"$2\"", "sh", outDir, outFile])
             root.recording = true
         }
     }
 
     LazyLoader {
-        active: GlobalStates.overlayOpen
+        active: (Config.options?.panels?.tools ?? true) && GlobalStates.overlayOpen
 
         PanelWindow {
             anchors { top: true; bottom: true; left: true; right: true }

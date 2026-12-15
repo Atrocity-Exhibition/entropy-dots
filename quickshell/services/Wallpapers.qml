@@ -24,7 +24,7 @@ Singleton {
     FolderListModel {
         id: folderModel
         folder: Qt.resolvedUrl("file://" + root.folder)
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.mp4", "*.webm"]
+        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif"]
         showDirs: false
         sortField: FolderListModel.Name
     }
@@ -37,11 +37,22 @@ Singleton {
         }
     }
 
+    function _renderWithAwww(path: string, instant: bool): void {
+        const tType = instant ? "none" : (Config.options?.wallpaper?.transitionType ?? "grow")
+        const tSec = ((Config.options?.wallpaper?.transitionDurationMs ?? 600) / 1000.0).toFixed(2)
+        awwwExec.exec(["awww", "img", path, "--transition-type", tType, "--transition-duration", tSec])
+    }
+
+    function restore(): void {
+        if (root.currentWallpaper.length > 0)
+            _renderWithAwww(root.currentWallpaper, true)
+    }
+
     function apply(path: string): void {
         if (!path || path.length === 0) return
         const clean = path.startsWith("file://") ? path.slice(7) : path
         Config.setValue("wallpaper.current", clean)
-        awwwExec.exec(["awww", "img", clean, "--transition-type", "grow", "--transition-duration", "0.6"])
+        _renderWithAwww(clean, false)
         root.wallpaperApplied(clean)
         if (Config.options?.appearance?.matchWallpaper ?? false)
             ThemeService.applyCurrent()

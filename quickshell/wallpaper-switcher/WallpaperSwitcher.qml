@@ -20,10 +20,10 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
 
     property string query: ""
-    readonly property int skewExtent: 34
-    readonly property int cardHeight: 360
-    readonly property int sliceWidth: 110
-    readonly property int expandedWidth: 520
+    readonly property int skewExtent: Config.options?.wallpaper?.skew?.skewExtent ?? 34
+    readonly property int cardHeight: Config.options?.wallpaper?.skew?.cardHeight ?? 360
+    readonly property int sliceWidth: Config.options?.wallpaper?.skew?.sliceWidth ?? 110
+    readonly property int expandedWidth: Config.options?.wallpaper?.skew?.expandedWidth ?? 520
 
     readonly property var items: {
         const q = win.query.trim().toLowerCase()
@@ -41,10 +41,9 @@ PanelWindow {
 
     readonly property string focusedPath: items[skewList.currentIndex]?.path ?? Wallpapers.currentWallpaper
 
-    // Full-screen live wallpaper preview behind the skew deck
     Image {
         anchors.fill: parent
-        visible: win.focusedPath.length > 0 && !/\.(mp4|webm)$/i.test(win.focusedPath)
+        visible: win.focusedPath.length > 0
         source: visible ? ("file://" + win.focusedPath) : ""
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
@@ -53,7 +52,7 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: Qt.rgba(0, 0, 0, 0.55)
+        color: Qt.rgba(0, 0, 0, Appearance.scrimOpacity + 0.2)
         Keys.onEscapePressed: GlobalStates.wallpaperSwitcherOpen = false
 
         MouseArea {
@@ -61,7 +60,6 @@ PanelWindow {
             onClicked: GlobalStates.wallpaperSwitcherOpen = false
         }
 
-        // Top chrome bar: folder, search, count
         Rectangle {
             id: topBar
             anchors {
@@ -136,7 +134,6 @@ PanelWindow {
             }
         }
 
-        // Skew parallelogram slice deck
         ListView {
             id: skewList
             anchors {
@@ -152,7 +149,7 @@ PanelWindow {
             highlightRangeMode: ListView.StrictlyEnforceRange
             preferredHighlightBegin: (width - win.expandedWidth) / 2
             preferredHighlightEnd: (width + win.expandedWidth) / 2
-            highlightMoveDuration: Appearance.animationsEnabled ? 220 : 0
+            highlightMoveDuration: Appearance.animDuration(220)
 
             MouseArea {
                 anchors.fill: parent
@@ -175,7 +172,7 @@ PanelWindow {
 
                 Behavior on width {
                     enabled: Appearance.animationsEnabled
-                    NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: Appearance.animDuration(200); easing.type: Easing.OutCubic }
                 }
 
                 Item {
@@ -184,25 +181,11 @@ PanelWindow {
 
                     Image {
                         anchors.fill: parent
-                        visible: !/\.(mp4|webm)$/i.test(card.modelData.path)
-                        source: visible ? ("file://" + card.modelData.path) : ""
+                        source: "file://" + card.modelData.path
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         sourceSize.width: win.expandedWidth
                         sourceSize.height: win.cardHeight
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        visible: /\.(mp4|webm)$/i.test(card.modelData.path)
-                        color: Appearance.colors.colLayer2
-                        Text {
-                            anchors.centerIn: parent
-                            text: "VIDEO\n" + card.modelData.name
-                            horizontalAlignment: Text.AlignHCenter
-                            color: Appearance.colors.colOnLayer1
-                            font.pixelSize: 12
-                        }
                     }
 
                     layer.enabled: true
@@ -230,7 +213,6 @@ PanelWindow {
                     }
                 }
 
-                // Parallelogram border highlight
                 Shape {
                     anchors.fill: parent
                     antialiasing: true
@@ -246,7 +228,6 @@ PanelWindow {
                     }
                 }
 
-                // Filename pill on centered card
                 Rectangle {
                     visible: card.current
                     anchors {
