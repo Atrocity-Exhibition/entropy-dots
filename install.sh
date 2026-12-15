@@ -86,8 +86,15 @@ link_configs() {
 
   backup_and_link "$REPO_ROOT/quickshell" "$cfg_home/quickshell/entropy-dots"
   backup_and_link "$REPO_ROOT/scripts/entropy" "$local_bin/entropy"
+  backup_and_link "$REPO_ROOT/scripts/niri-float-toggle" "$local_bin/niri-float-toggle"
 
-  run mkdir -p "$cfg_home/gtk-3.0" "$cfg_home/gtk-4.0" "$cfg_home/nvim/lua" "$cfg_home/niri/config.d"
+  run mkdir -p "$cfg_home/entropy-dots" "$cfg_home/gtk-3.0" "$cfg_home/gtk-4.0" "$cfg_home/nvim/lua" "$cfg_home/niri/config.d"
+  # Record repo path so `qs -c entropy-dots` finds scripts/defaults outside `entropy run`.
+  if ! $DRY_RUN; then
+    printf '%s\n' "$REPO_ROOT" > "$cfg_home/entropy-dots/repo_path"
+  else
+    echo "[dry-run] write $REPO_ROOT > $cfg_home/entropy-dots/repo_path"
+  fi
   if [[ ! -e "$cfg_home/niri/config.d/95-entropy-colors.kdl" ]]; then
     run touch "$cfg_home/niri/config.d/95-entropy-colors.kdl"
   fi

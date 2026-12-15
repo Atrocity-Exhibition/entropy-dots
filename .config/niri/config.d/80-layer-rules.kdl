@@ -1,7 +1,6 @@
 layer-rule {
-    match namespace="quickshell:entropy-background"
+    match namespace="^awww-daemonbackdrop$"
     place-within-backdrop true
-    opacity 1.0
 }
 
 layer-rule {

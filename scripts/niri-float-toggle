@@ -1,0 +1,72 @@
+#!/bin/sh
+# Toggle the focused window between tiling and floating. When it becomes
+# floating, give it a compact size and center it on the screen.
+#
+# Bound to Mod+A in ~/.config/niri/config.d/70-binds.kdl.
+# Adjust the size with NIRI_FLOAT_WIDTH / NIRI_FLOAT_HEIGHT (pixels or a
+# percentage of the monitor's working area). Defaults: half the width,
+# three-fifths of the height.
+set -eu
+
+FLOAT_WIDTH="${NIRI_FLOAT_WIDTH:-50%}"
+FLOAT_HEIGHT="${NIRI_FLOAT_HEIGHT:-60%}"
+
+command -v niri >/dev/null 2>&1 || exit 0
+command -v jq >/dev/null 2>&1 || exit 0
+
+state_dir="${XDG_RUNTIME_DIR:-/tmp}/niri-float-toggle"
+mkdir -p "$state_dir"
+
+# Serialize rapid presses so two toggles cannot interleave.
+if command -v flock >/dev/null 2>&1; then
+    exec 9>"$state_dir/lock"
+    flock 9
+fi
+
+# Drop remembered widths of windows that no longer exist (older than a day).
+find "$state_dir" -maxdepth 1 -name '*.width' -mmin +1440 -delete 2>/dev/null || true
+
+json=$(niri msg -j focused-window 2>/dev/null) || exit 0
+id=$(printf '%s' "$json" | jq -r '.id // empty' 2>/dev/null) || exit 0
+[ -n "$id" ] || exit 0
+was_floating=$(printf '%s' "$json" | jq -r '.is_floating // false' 2>/dev/null) || was_floating=false
+size_before=$(printf '%s' "$json" | jq -r '"\(.layout.window_size[0]) \(.layout.window_size[1])"' 2>/dev/null) || size_before=
+
+# niri keeps the floating width when a window returns to tiling, so remember
+# the tiled width and put it back afterwards.
+if [ "$was_floating" != true ]; then
+    width=$(printf '%s' "$json" | jq -r '.layout.tile_size[0] // empty' 2>/dev/null) || width=
+    if [ -n "$width" ]; then
+        printf '%s\n' "$width" >"$state_dir/$id.width"
+    fi
+fi
+
+niri msg action toggle-window-floating --id "$id" >/dev/null 2>&1 || exit 0
+
+if [ "$was_floating" = true ]; then
+    # Back to tiling: restore the width it had before floating.
+    if [ -f "$state_dir/$id.width" ]; then
+        orig=$(cat "$state_dir/$id.width")
+        rm -f "$state_dir/$id.width"
+        orig=${orig%%.*}
+        if [ -n "$orig" ]; then
+            niri msg action set-window-width --id "$id" "$orig" >/dev/null 2>&1 || true
+        fi
+    fi
+    exit 0
+fi
+
+# Now floating. Resize, then wait for the new size to land: centering while the
+# resize is still in flight would center using the old dimensions.
+niri msg action set-window-width --id "$id" "$FLOAT_WIDTH" >/dev/null 2>&1 || true
+niri msg action set-window-height --id "$id" "$FLOAT_HEIGHT" >/dev/null 2>&1 || true
+
+i=0
+while [ "$i" -lt 30 ]; do
+    size_now=$(niri msg -j focused-window 2>/dev/null | jq -r '"\(.layout.window_size[0]) \(.layout.window_size[1])"' 2>/dev/null) || size_now=
+    [ -n "$size_now" ] && [ -n "$size_before" ] && [ "$size_now" != "$size_before" ] && break
+    sleep 0.01
+    i=$((i + 1))
+done
+
+niri msg action center-window --id "$id" >/dev/null 2>&1 || true

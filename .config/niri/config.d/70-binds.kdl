@@ -28,7 +28,7 @@ binds {
     Mod+Q repeat=false allow-inhibiting=false { spawn "entropy" "closeConfirm" "trigger"; }
     Mod+D { maximize-column; }
     Mod+F { fullscreen-window; }
-    Mod+A repeat=false { toggle-window-floating; }
+    Mod+A repeat=false { spawn "niri-float-toggle"; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
     // Columns and sizes

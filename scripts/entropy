@@ -17,6 +17,7 @@ Usage: entropy <command> [args...]
   terminal                    Launch terminal (foot)
   browser                     Launch browser (zen-browser / xdg-open)
   brightness <up|down>        Adjust screen brightness via brightnessctl
+  float-toggle                Toggle floating state with smart resize/center
   ipc <target> <fn> [args...] Call Quickshell IPC handler
   <target> <fn> [args...]     Shorthand for `ipc`
 EOF
@@ -49,10 +50,18 @@ EOF
   brightness)
     shift
     case "${1:-}" in
-      up|increment) exec brightnessctl set 5%+ ;;
-      down|decrement) exec brightnessctl set 5%- ;;
+      up|increment) brightnessctl set 5%+ ;;
+      down|decrement) brightnessctl set 5%- ;;
       *) echo "Usage: entropy brightness <up|down>" >&2; exit 1 ;;
     esac
+    frac=$(brightnessctl -m 2>/dev/null | awk -F, 'NR==1 { gsub(/%/, "", $4); printf "%.2f", ($4 + 0) / 100 }')
+    if [ -n "${frac:-}" ]; then
+      qs ipc -p "$QS_DIR" call osd brightness "$frac" >/dev/null 2>&1 || true
+    fi
+    ;;
+  float-toggle)
+    shift
+    exec "$SCRIPT_DIR/niri-float-toggle" "$@"
     ;;
   ipc)
     shift
