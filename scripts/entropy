@@ -28,9 +28,9 @@ EOF
     ;;
   settings)
     shift
-    export ENTROPY_STANDALONE_WINDOW=1
+    export INIR_STANDALONE_WINDOW=1
     if [ "${1:-}" != "" ]; then
-      export ENTROPY_SETTINGS_PAGE="$1"
+      export QS_SETTINGS_PAGE="$1"
     fi
     exec qs -p "$QS_DIR/settings.qml"
     ;;
@@ -54,10 +54,7 @@ EOF
       down|decrement) brightnessctl set 5%- ;;
       *) echo "Usage: entropy brightness <up|down>" >&2; exit 1 ;;
     esac
-    frac=$(brightnessctl -m 2>/dev/null | awk -F, 'NR==1 { gsub(/%/, "", $4); printf "%.2f", ($4 + 0) / 100 }')
-    if [ -n "${frac:-}" ]; then
-      qs ipc -p "$QS_DIR" call osd brightness "$frac" >/dev/null 2>&1 || true
-    fi
+    qs ipc -p "$QS_DIR" call osd brightness >/dev/null 2>&1 || true
     ;;
   float-toggle)
     shift
