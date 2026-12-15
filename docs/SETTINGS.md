@@ -1,6 +1,6 @@
 # settings.qml — Unified Settings Specification
 
-`settings.qml` provides a single, unified settings UI in the `ii`/Material visual style. Both the in-shell overlay and the standalone window share one navigation registry, one chrome, and the same pages.
+`settings.qml` provides a single, unified settings UI in the `ii`/Material visual style. Navigation, search, and all 22 pages are defined in `quickshell/settings/SettingsPageRegistry.qml` and rendered by `SettingsWindow.qml` (standalone via `entropy settings` or `qs -p quickshell/settings.qml`).
 
 ---
 
@@ -8,73 +8,68 @@
 
 1. **One unified UI**: No separate settings apps or hidden family/plugin pages (`WaffleConfig`, `IrisConfig`, `HubConfig`, `ArrangeConfig`, `MascotConfig` are removed).
 2. **Domain-based grouping**: Every setting lives on the page for the thing it controls—no `RicelinConfig` splitting pill bar settings away from `Bars`, and no `ModulesConfig` / `MonitorVisibilityConfig` forcing users to jump across unrelated pages.
-3. **Cross-referenced shared controls**: Controls that affect multiple areas (e.g., wallpaper switcher location/hotkey/folder, bar toast/OSD takeover) appear on their primary page and link/reference cleanly from related pages rather than duplicating divergent toggles.
-4. **Single search index**: Live + static search across all 4 sections jumps straight to the target page and section.
+3. **Standalone-safe IPC**: Actions that mutate live shell state (wallpapers skew switcher, notifications DND/clear, compositor actions) invoke `entropy ipc ...` rather than mutating standalone-process singletons.
+4. **Single search index**: Live search across section/page names, keys, and descriptions jumps straight to any page.
 
 ---
 
-## 2. Navigation Layout
+## 2. Implemented Navigation (`SettingsPageRegistry.qml`)
 
 ### Appearance
-- **Home** — Quick dashboard: current wallpaper preview, dark/light mode toggle, active theme/color palette summary, quick style presets.
-- **Themes**
-  - **Colors**: Match-wallpaper toggle (Matugen), preset color schemes, custom accent/surface overrides.
-  - **Styles**: `ii`/Material visual styles, transparency/surface tuning, typography & UI scaling.
-- **Bars**
-  - Bar type selector: `classic` | `island` | `notch` (`iris`) | `pill` (`ricelin`) *(plus `m3` / vertical bar options if kept in rebuild)*.
-  - Unified bar settings: position, height/margins, per-monitor screen list, auto-hide, module order/visibility, visualizer, tray, and active style-specific options inline (e.g., pill toast/OSD takeover, iris notch curve/shape).
-- **Effects** — Compositor & shell blur, animations/motion curves, corner rounding, glass/scrim policy, low-power/performance toggles.
-- **Wallpapers** — Wallpaper folder(s), skew switcher behavior, transitions, backdrop blur/parallax, multi-monitor wallpaper mode. *(Cross-references theme color-matching.)*
-- **Panels** — Enable/configure overlays & popups: `overview`, `notifications`, `osd`, `overlay` (floating tools), `clipboard`, `media-controls`, `alt-switcher`, `region-selector`. *(No `controlPanel`.)*
-- **Widgets** — Desktop widget placement, style/look, and per-widget config (`clock`, `weather`, `media`, etc.).
+- **Home** (`home` — `HomePage.qml`) — Wallpaper preview & skew switcher trigger, dark/light toggle, active theme summary.
+- **Themes** (`themes` — `ThemesPage.qml`) — 30 Gogh presets, wallpaper color matching (`entropy-theme`), typography/scale.
+- **Bars** (`bars` — `BarsPage.qml`) — Style (`classic` / `island` / `notch` / `pill`), position, height, auto-hide, screen filter, clock/module toggles.
+- **Effects** (`effects` — `EffectsPage.qml`) — Animations, blur/transparency opacity, rounding, low-power policy.
+- **Wallpapers** (`wallpapers` — `WallpapersPage.qml`) — Folder paths, skew switcher geometry, `awww` transition type/duration.
+- **Panels** (`panels` — `PanelsPage.qml`) — Enable/timeout controls for `overview`, `notifications`, `osd`, `clipboard`, and floating `tools`.
+- **Widgets** (`widgets` — `WidgetsPage.qml`) — Desktop clock widget placement & toggles.
 
 ### Shell
-- **Sidebars** — Left & right sidebar layout, width, screen list, quick toggles, quick launch apps, sidebar widgets, notepad/AI sidebar behavior. *(Includes all sidebar-related settings that were previously split.)*
-- **Shell Layout** — Interactive/numeric positioning, margins, and screen reservations for persistent shell surfaces.
-- **Dock** — Enable, style (`classic` / `notch` / `island`), position, auto-hide, icon size, previews, pinned/running separation, screen list.
-- **Dashboard** — Layout columns/cards, greeting/header, GitHub handle, density, keep-loaded behavior.
-- **Orbit** — Stage mode (`orbital` / `stage`), hot corner, shelf modules, studio/pocket toggles, scrim & blur, workspace previews, scroll/keyboard navigation.
-- **Workspace Strip** — Enable, edge position, size, indicators, auto-hide.
+- **Sidebars** (`sidebars` — `SidebarsPage.qml`) — Left/right widths, window list, allowed screens, right sidebar widget toggles (`controls`, `media`).
+- **Shell Layout** (`shell-layout` — `ShellLayoutPage.qml`) — Summary of active surface reservations and layout state.
+- **Dock** (`dock` — `DockPage.qml`) — Style (`classic` / `notch` / `island`), position, auto-hide, icon size, monochrome icons, pinned apps, screen filter.
+- **Dashboard** (`dashboard` — `DashboardPage.qml`) — Dashboard greeting, hub header, width, quick power actions.
+- **Orbit** (`orbit` — `OrbitPage.qml`) — Orbital/stage mode, hot corner, geometry, scrim/blur.
+- **Workspace Strip** (`workspace-strip` — `WorkspaceStripPage.qml`) — Edge position, size, auto-hide.
 
 ### System
-- **System** — Grouped tabs/sections for `audio`, `power` (battery/idle/profiles), `locale` (language/time/weather units), `security` (lockscreen/polkit), and `input` (keyboard/mouse/OSK).
-- **AI** — Providers, models, prompts, sidebar chat behavior, voice input.
-- **Services** — Weather, media/MPRIS, calendar sync, screen time, updates, default apps.
-- **Tools** — Screen recording, crosshair, FPS cap, floating tools (`overlay/`), region selector & screenshot paths.
-- **Compositor** — Niri settings (`config.d/` integration: display/outputs, input/touchpad, layout/gaps/borders, animations, window rules).
-- **Advanced** — Matugen/color generation pipeline, target apps (`foot`, `gtk`, `qt`, `cava`), rendering/cache/debug options.
-- **Autostart** — Startup entries (`niri` / systemd-managed apps).
+- **System** (`system` — `SystemPage.qml`) — Audio safety max/step, `lockBeforeSleep` security toggle, and `closeConfirm` toggle.
+- **Services** (`services` — `ServicesPage.qml`) — Notifications DND/clear IPC controls and **Idle & Sleep** timers (`caffeine`, `screenOffMinutes`, `lockMinutes`, `suspendMinutes`).
+- **Tools** (`tools` — `ToolsPage.qml`) — Screen recording directory, screenshots, OCR, and color picker options.
+- **Compositor** (`compositor` — `CompositorPage.qml`) — Niri IPC actions (overview, reload) and quick-edit launchers for `config.d/*.kdl`.
+- **Advanced** (`advanced` — `AdvancedPage.qml`) — Color generation target toggles (`foot`, `gtk`, `nvim`, `niri`, `fastfetch`) and custom output paths.
+- **Autostart** (`autostart` — `AutostartPage.qml`) — View/manage Niri session startup entries (`50-startup.kdl`).
 
 ### Shortcuts
-- **About** — Version, repo info, runtime diagnostics.
-- **Edit** — Keybind viewer/editor (`niri/config.d/70-binds.kdl` + shell IPC actions).
-- **Overlay** — Cheatsheet overlay appearance & toggle settings.
+- **About** (`about` — `AboutPage.qml`) — Repo/shell summary, active theme, and runtime info.
+- **Edit** (`edit` — `ShortcutsEditPage.qml`) — Search and edit Niri keybindings in `70-binds.kdl`.
+- **Overlay** (`overlay` — `ShortcutsOverlayPage.qml`) — Cheatsheet overlay options.
 
 ---
 
-## 3. Mapping from iNiR (`SettingsPageRegistry`)
+## 3. Mapping from iNiR
 
-| New Page | Replaces / Consolidates in iNiR |
+| Page | Consolidates / Replaces in iNiR |
 | --- | --- |
 | `Appearance > Home` | `QuickConfig.qml`, `SettingsHome.qml` |
-| `Appearance > Themes` | `ThemesConfig.qml`, `CustomThemeEditor.qml`, style editors |
-| `Appearance > Bars` | `BarConfig.qml`, `RicelinConfig.qml`, `PillOptionsEditor.qml`, `RicelinIslandEditor.qml`, `IrisConfig.qml` (bar parts), bar screen list from `MonitorVisibilityConfig.qml` |
+| `Appearance > Themes` | `ThemesConfig.qml`, `CustomThemeEditor.qml` |
+| `Appearance > Bars` | `BarConfig.qml`, `RicelinConfig.qml`, `PillOptionsEditor.qml`, `IrisConfig.qml` (bar parts), `MonitorVisibilityConfig.qml` (bar screens) |
 | `Appearance > Effects` | `EffectsConfig.qml` |
-| `Appearance > Wallpapers` | `BackgroundConfig.qml` (wallpaper parts), `ModulesConfig.qml` (wallpaper selector options) |
-| `Appearance > Panels` | `InterfaceConfig.qml` (overview/osd/notifs/alt-switcher), `ModulesConfig.qml` (panel enables) |
+| `Appearance > Wallpapers` | `BackgroundConfig.qml` (wallpaper parts), `ModulesConfig.qml` (wallpaper switcher) |
+| `Appearance > Panels` | `InterfaceConfig.qml` (overlays/OSD/notifs), `ModulesConfig.qml` |
 | `Appearance > Widgets` | `DesktopWidgetsConfig.qml` |
-| `Shell > Sidebars` | `SidebarsConfig.qml` + sidebar toggles/screens from `InterfaceConfig.qml` / `MonitorVisibilityConfig.qml` |
+| `Shell > Sidebars` | `SidebarsConfig.qml` + sidebar toggles/screens |
 | `Shell > Shell Layout` | `ShellLayoutConfig.qml` |
-| `Shell > Dock` | `DockConfig.qml` + dock screen list |
+| `Shell > Dock` | `DockConfig.qml` + dock screen filter |
 | `Shell > Dashboard` | `DashboardConfig.qml` |
 | `Shell > Orbit` | `OrbitConfig.qml`, `OrbitShelfEditor.qml` |
 | `Shell > Workspace Strip` | `WorkspaceStripConfig.qml` |
 | `System > System` | `GeneralConfig.qml` |
-| `System > AI` | `AiConfig.qml` |
-| `System > Services` | `ServicesConfig.qml` |
+| `System > Services` | `ServicesConfig.qml` (Notifications + Idle/Sleep) |
 | `System > Tools` | `ToolsConfig.qml` |
 | `System > Compositor` | `NiriConfig.qml`, `NiriAnimationPresetGrid.qml` |
 | `System > Advanced` | `AdvancedConfig.qml` |
 | `System > Autostart` | `AutostartConfig.qml` |
 | `Shortcuts > About / Edit / Overlay` | `About.qml`, `CheatsheetConfig.qml` |
-| **Removed** | `WaffleConfig.qml`, `MascotConfig.qml`, `HubConfig.qml`, `ArrangeConfig.qml`, `MonitorVisibilityConfig.qml` (distributed), `ModulesConfig.qml` (distributed) |
+| **Deferred** | `AiConfig.qml` (`AI` page deferred until AI chat sidebar is added) |
+| **Removed** | `WaffleConfig.qml`, `MascotConfig.qml`, `HubConfig.qml`, `ArrangeConfig.qml`, `MonitorVisibilityConfig.qml`, `ModulesConfig.qml` |

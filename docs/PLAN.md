@@ -1,6 +1,6 @@
 # entropy-dots — Rebuild Plan & Architecture
 
-`entropy-dots` is a clean rebuild of iNiR dotfiles and Quickshell modules—not a folder reshuffle. The goal is a single-shell, modular codebase where every feature lives at a predictable path and adding or editing a component does not ripple through unrelated files.
+`entropy-dots` is a clean rebuild of iNiR dotfiles and Quickshell modules—not a folder reshuffle. Every feature lives at a predictable path with a unified schema and explicit IPC/service boundaries.
 
 ---
 
@@ -8,100 +8,84 @@
 
 - **Single shell, no family switching**: Built around the `ii`/Material visual system. No `panelFamily` switching (`material` / `waffle` / `iris` / `nihil`), no `FamilyTransitionOverlay`, and no multi-family `Plugins` loader machinery.
 - **Modular boundaries**: Core state/services live in `core/` + `services/`. Every shell surface (bars, dock, sidebars, dashboard, overview/orbit, wallpaper-switcher, settings) is self-contained and registers via clear state/IPC contracts.
-- **Easy navigation**: Predictable directory names matching the feature (`bars/pill/`, `bars/ii/`, `bars/iris/`, `widgets/clock/`, `wallpaper-switcher/`).
-- **Lean config & IPC**: Clean schema keys (no `material.bar.pill.*` nesting for bar styles or duplicated settings across pages).
+- **Easy navigation**: Predictable directory names matching the feature (`bars/ii/`, `bars/pill/`, `bars/iris/`, `widgets/clock/`, `wallpaper-switcher/`).
+- **Lean config & IPC**: Clean schema keys under `~/.config/entropy-dots/config.json` (array keys replace wholesale on deep-merge with `defaults/config.json`, while deleted user keys fall back to defaults).
+- **Symlink-safe repo resolution**: `install.sh` records `$XDG_CONFIG_HOME/entropy-dots/repo_path`, allowing both `entropy run` (`ENTROPY_QS_DIR`) and `qs -c entropy-dots` to resolve `defaults/` and `scripts/` reliably.
 
 ---
 
-## 2. Scope: Keep vs. Drop
+## 2. Implemented Scope vs. Deferred / Dropped
 
-### Kept
-- **Shell core**: `shell.qml` (single `ShellRoot`, tiered boot without family-transition overhead), `core/` (`Config`, `GlobalStates`, `Appearance`, shared widgets/functions), `services/` (audio, brightness, niri, notifications, mpris, network, bluetooth, battery, wallpapers, theme/matugen, tray, idle, power, etc.).
+### Implemented
+- **Shell core**: `shell.qml` (single `ShellRoot`, tiered startup, `IpcHandler` targets), `core/` (`Config`, `GlobalStates`, `Appearance`), `services/` (`NiriService`, `Audio`, `Notifications`, `MprisService`, `Battery`, `IdleService` using `Quickshell.Wayland` `IdleMonitor` + lock-before-suspend, `Wallpapers`, `ThemeService`).
 - **Bars (`quickshell/bars/`)**:
-  - `ii/` — classic & islands bar (plus optional `m3` / vertical bar if retained during rebuild).
-  - `pill/` — morphing pill bar (`ricelin`), with optional toast/OSD takeover.
-  - `iris/` — notch/island bar extracted cleanly without the rest of the `iris` shell family.
+  - `ii/` — classic & islands bar (`IiBar.qml`).
+  - `pill/` — morphing pill bar (`PillBar.qml`).
+  - `iris/` — standalone notch/island bar (`IrisBar.qml`).
 - **Primary shell surfaces**:
-  - `background/` — wallpaper layer, backdrop, desktop widget host.
+  - `background/` — fallback background layer (`Background.qml`), while `awww-daemon` + `awww-daemon --namespace backdrop` render the active desktop and Niri overview backdrop wallpapers (matched in `80-layer-rules.kdl`).
   - `dock/` — dock (`classic` / `notch` / `island`).
-  - `sidebars/` — `ii/` left & right sidebars (AI, quick toggles, media, notepad, calendar/week).
+  - `sidebars/ii/` — left & right sidebars (quick toggles, media, notepad, calendar/week, open windows).
   - `dashboard/` — centered hub panel.
-  - `overview/` — launcher/search + **Orbit** (`OrbitOrbitalStage`, `OrbitShelf`, `OrbitStudio`, `OrbitPocket`, `OrbitFocusLens`, `OrbitTuning`).
-  - `wallpaper-switcher/` — **skew-only** (`WallpaperSkewView` + chrome, wired directly to IPC/hotkeys).
+  - `overview/` — launcher/search + **Orbit** (`orbital` / `stage`, hot corner, workspace previews).
+  - `wallpaper-switcher/` — **skew-only** (`WallpaperSwitcher.qml`, wired directly to IPC/hotkeys).
   - `workspace-strip/` — edge workspace navigation strip.
-  - `widgets/` — modular desktop widgets (`widgets/clock/`, `weather/`, `media/`, etc.).
+  - `widgets/clock/` — desktop clock widget (`DesktopWidgets.qml`, `ClockWidget.qml`).
   - `settings.qml` + `settings/` — unified `ii`/Material settings UI (see [SETTINGS.md](./SETTINGS.md)).
-- **System overlays & utilities**:
-  - `lock/`, `polkit/`, `osd/`, `notifications/`, `session/`, `close-confirm/`
-  - `overlay/` (floating tools), `region-selector/` (screenshot/color picker), `clipboard/`, `cheatsheet/`, `media-controls/`, `alt-switcher/`, `screen-corners/`, `recording-osd/`
-- **Tooling & dotfiles**:
-  - `scripts/` & `defaults/` — CLI/IPC wrapper, `defaults/themes.json` (30 Gogh color presets with UI + 16-color terminal tokens), shared color target templates (`defaults/colors/` for Quickshell, Foot, GTK/file manager, Neovim, Fastfetch, Niri), Niri animation presets.
-  - `.config/` — `fish/`, `foot/`, `fastfetch/`, `niri/` (`config.kdl` + `config.d/`).
+- **Overlays (`quickshell/overlays/`)**:
+  - `LockScreen.qml`, `PolkitDialog.qml`, `Osd.qml` (volume, mic, brightness), `NotificationPopups.qml`, `SessionScreen.qml`, `CloseConfirm.qml`, `ToolsOverlay.qml`, `RegionSelector.qml`, `ClipboardPanel.qml`, `Cheatsheet.qml`, `MediaControls.qml`, `AltSwitcher.qml`.
+- **Tooling, installer & dotfiles**:
+  - `scripts/` — `entropy` CLI/IPC wrapper (with brightness OSD sync and `float-toggle`), `entropy-theme` (Gogh + image color pipeline), `niri-float-toggle`, `tests/test_entropy_theme.py`.
+  - `defaults/` — `config.json`, `themes.json` (30 Gogh presets with synthesized light/dark pairs), and target templates in `defaults/colors/templates/` (`foot.ini`, `gtk.css`, `nvim.lua`, `niri.kdl`, `fastfetch.jsonc`).
+  - `install.sh`, `pkglist.txt`, `requirements.txt` — Arch Linux package install and dotfile symlinking (`fish`, `foot`, `fastfetch`, `niri`, `quickshell/entropy-dots`, `~/.local/bin/entropy`, `~/.local/bin/niri-float-toggle`).
+
+### Deferred
+- **Unbuilt optional services/widgets**: Dedicated `network`, `bluetooth`, and `power-profiles` service singletons; `weather` and `media` desktop widgets; AI chat sidebar / `AiPage` configuration.
 
 ### Dropped
 - **Shell-family switching**: `waffle/`, `nihil/`, full `iris/` family shell, `FamilyPartLoader`, `FamilyTransitionOverlay`, and `Plugins` family-management boilerplate.
-- **Mascot**: `MascotChaos`, `MascotMood`, `MascotCatalog`, `MascotCompanion`, mascot desktop widget, and mascot image assets.
-- **Control Panel**: `controlPanel/` (`iiControlPanel`) — functionality stays in `sidebars/` and `dashboard/`.
-- **Misc bloat**: `Hub` community store, `Arrange` nav-editor, `japaneseLookup`, `rest` screen, and non-skew wallpaper picker views (`grid` / `gallery` / `launcher` modes).
+- **Mascot & Control Panel**: Mascot sprites/companion/widgets and `controlPanel/` (`iiControlPanel`) — toggles/media live in `sidebars/ii/` and `dashboard/`.
+- **Misc bloat**: `Hub` store, `Arrange` nav-editor, `japaneseLookup`, `rest` screen, and non-skew wallpaper picker modes (`grid` / `gallery` / `launcher`).
 
 ---
 
-## 3. Target Repository Layout
+## 3. Repository Layout
 
 ```text
 entropy-dots/
+├── install.sh                         # Arch pkglist + dotfile symlink installer
+├── pkglist.txt                        # Pacman package list
+├── requirements.txt                   # System & tool requirements reference
 ├── docs/
 │   ├── PLAN.md
 │   └── SETTINGS.md
 ├── quickshell/
-│   ├── shell.qml                  # Single ShellRoot, tiered startup, IPC targets
-│   ├── settings.qml               # Standalone settings window entrypoint
-│   ├── core/                      # Config, GlobalStates, Appearance, shared widgets/utils
-│   ├── services/                  # Singletons (Niri, Audio, Theme, Wallpapers, Notifications, etc.)
+│   ├── shell.qml                      # Single ShellRoot, IPC targets, IdleService wiring
+│   ├── settings.qml                   # Standalone settings window entrypoint
+│   ├── core/                          # Config, GlobalStates, Appearance
+│   ├── services/                      # NiriService, Audio, Notifications, MprisService, Battery, IdleService, Wallpapers, ThemeService
 │   ├── bars/
-│   │   ├── ii/                    # Classic & islands bar (and vertical if kept)
-│   │   ├── pill/                  # Morphing pill bar (ricelin)
-│   │   └── iris/                  # Standalone notch bar (decoupled from iris family)
-│   ├── background/                # Wallpaper renderer, backdrop, desktop widget canvas
-│   ├── dock/
-│   ├── sidebars/
-│   │   └── ii/
-│   ├── dashboard/
-│   ├── overview/                  # Overview search + Orbit (stage/orbital/shelf/studio/pocket)
-│   ├── wallpaper-switcher/        # Skew-only wallpaper switcher
-│   ├── workspace-strip/
-│   ├── widgets/                   # Desktop widgets (e.g. widgets/clock/, widgets/weather/)
-│   ├── overlays/                  # osd, notifications, overlay, clipboard, region-selector,
-│   │                              # cheatsheet, media-controls, alt-switcher, screen-corners,
-│   │                              # lock, polkit, session, close-confirm, recording-osd
-│   └── settings/                  # Unified Settings chrome + pages (see SETTINGS.md)
-├── scripts/                       # CLI entrypoint, accel helpers, theme/color pipeline
-├── defaults/                      # Default config.json, color templates, themes, presets
+│   │   ├── common/                    # StatusCluster, Workspaces, MediaChip, Tray helpers
+│   │   ├── ii/                        # Classic & islands bar
+│   │   ├── pill/                      # Morphing pill bar
+│   │   └── iris/                      # Standalone notch bar
+│   ├── background/                    # Fallback background layer
+│   ├── dock/                          # Dock surface
+│   ├── sidebars/ii/                   # Left & right sidebars
+│   ├── dashboard/                     # Hub dashboard
+│   ├── overview/                      # Overview search + Orbit
+│   ├── wallpaper-switcher/            # Skew-only wallpaper switcher
+│   ├── workspace-strip/               # Edge workspace strip
+│   ├── widgets/clock/                 # DesktopWidgets host + ClockWidget
+│   ├── overlays/                      # Osd, LockScreen, SessionScreen, NotificationPopups, etc.
+│   └── settings/                      # Unified Settings chrome, ui components & 22 pages
+├── scripts/                           # entropy, entropy-theme, niri-float-toggle, tests/
+├── defaults/                          # config.json, themes.json, colors/templates/
 └── .config/
     ├── fish/
     ├── foot/
     ├── fastfetch/
     └── niri/
         ├── config.kdl
-        └── config.d/              # 10-input .. 90-user-extra
+        └── config.d/                  # 00-env .. 95-entropy-colors
 ```
-
----
-
-## 4. Rebuild Notes & Coupling Boundaries
-
-1. **`bars/iris/` extraction**: In iNiR, `IrisIsland.qml` imports 11 `qs.modules.iris.*` sub-modules. During the rebuild, extract only the notch bar's required primitives (surface/shape/media/tray/control pieces) into `bars/iris/` or `core/` so it depends on nothing outside `core/`, `services/`, and `bars/iris/`.
-2. **`wallpaper-switcher/` (`skew`-only)**: Do not port `WallpaperCoverflow.qml`'s multi-mode wrapper or `WallpaperSelectorContent.qml` grid view. Mount `WallpaperSkewView` directly inside the router/window with `WallpaperPickerChrome`.
-3. **`overview/` + `orbit`**: Keep `Orbit` inside `overview/`, clean up unused legacy `overview` branches if superseded by Orbit, and keep both `overview` and `orbit` IPC handlers synced with `.config/niri/config.d/70-binds.kdl`.
-4. **Unified config schema**: Flatten `ConfigOptions` so shared concepts don't split across `material.*` vs top-level vs plugin keys (e.g., unify bar config under `bar.*` with style-specific sub-objects `bar.ii`, `bar.pill`, `bar.iris`).
-5. **Niri integration**: Update `INIR_RUNTIME_DIR` and `inir` CLI/IPC paths in `niri/config.d/50-startup.kdl` and `70-binds.kdl` once `entropy-dots/scripts/` is wired.
-
----
-
-## 5. Rebuild Phases
-
-1. **Phase 1 — Foundation (`core/`, `services/`, `scripts/`, `defaults/`)**: Set up `shell.qml`, clean `Config` schema, `GlobalStates`, `Appearance`, `ThemeService`, `NiriService`, `Audio`, `Notifications`, `Wallpapers`, and color templates.
-2. **Phase 2 — Core Surfaces**: Build `background/`, `lock/`, `polkit/`, `osd/`, `notifications/`, `session/`, `close-confirm/`.
-3. **Phase 3 — Bars & Primary Shell**: Build `bars/ii/`, `bars/pill/`, `bars/iris/`, `dock/`, `sidebars/ii/`, `dashboard/`, `workspace-strip/`.
-4. **Phase 4 — Overview/Orbit, Wallpaper Switcher, Widgets & Overlays**: Port/rebuild `overview/` (with Orbit), `wallpaper-switcher/` (skew-only), `widgets/`, and utility overlays (`overlay/`, `clipboard/`, `region-selector/`, `cheatsheet/`, `media-controls/`, `alt-switcher/`).
-5. **Phase 5 — Unified Settings & Dotfiles**: Build `settings.qml` + `settings/` per [SETTINGS.md](./SETTINGS.md), and sync `.config/{fish,foot,fastfetch,niri}`.
