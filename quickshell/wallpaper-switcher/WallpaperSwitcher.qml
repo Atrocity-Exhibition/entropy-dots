@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
+import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Wayland
 import qs.core
@@ -45,12 +46,11 @@ PanelWindow {
         const q = win.query.trim().toLowerCase()
         const imgs = []
         const dirs = []
-        const m = Wallpapers.model
-        for (let i = 0; i < m.count; ++i) {
-            const name = String(m.get(i, "fileName") ?? "")
-            const path = String(m.get(i, "filePath") ?? "")
+        for (let i = 0; i < folderModel.count; ++i) {
+            const name = String(folderModel.get(i, "fileName") ?? "")
+            const path = String(folderModel.get(i, "filePath") ?? "")
             if (!name || !path) continue
-            const isDir = Boolean(m.get(i, "fileIsDir") ?? false)
+            const isDir = Boolean(folderModel.get(i, "fileIsDir") ?? false)
             if (isDir) {
                 dirs.push({ name: name, path: path })
             } else if (q.length === 0 || name.toLowerCase().includes(q)) {
@@ -72,11 +72,6 @@ PanelWindow {
         }
     }
 
-    Connections {
-        target: Wallpapers.model
-        function onCountChanged(): void { win._rebuildLists() }
-        function onFolderChanged(): void { win._rebuildLists() }
-    }
     Component.onCompleted: win._rebuildLists()
     onQueryChanged: win._rebuildLists()
 
@@ -169,6 +164,20 @@ PanelWindow {
         id: keyRoot
         anchors.fill: parent
         focus: true
+
+        // FolderListModel must live inside an Item (not a Singleton) so Qt updates status/count.
+        FolderListModel {
+            id: folderModel
+            folder: "file://" + Wallpapers.folder
+            nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.PNG", "*.JPG", "*.JPEG", "*.WEBP"]
+            showDirs: true
+            showDotAndDotDot: false
+            showDirsFirst: true
+            sortField: FolderListModel.Time
+            onCountChanged: win._rebuildLists()
+            onStatusChanged: if (status === FolderListModel.Ready) win._rebuildLists()
+            onFolderChanged: win._rebuildLists()
+        }
 
         Keys.onPressed: event => {
             if (event.key === Qt.Key_Slash || ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_F)) {

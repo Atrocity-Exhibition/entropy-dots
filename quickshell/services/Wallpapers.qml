@@ -2,7 +2,6 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import qs.core
@@ -17,25 +16,25 @@ Singleton {
         return cfg.length > 0 ? cfg : defaultFolder
     }
     readonly property string currentWallpaper: Config.options?.wallpaper?.current ?? ""
-    readonly property alias model: folderModel
 
     signal wallpaperApplied(string path)
-
-    FolderListModel {
-        id: folderModel
-        folder: Qt.resolvedUrl("file://" + root.folder)
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif"]
-        showDirs: true
-        showDotAndDotDot: false
-        showDirsFirst: true
-        sortField: FolderListModel.Time
-    }
 
     Process {
         id: awwwExec
         onExited: code => {
             if (code !== 0)
                 console.warn("[Wallpapers] awww img exited with", code)
+        }
+    }
+
+    Process {
+        id: randomExec
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const picked = this.text.trim()
+                if (picked.length > 0)
+                    root.apply(picked)
+            }
         }
     }
 
@@ -74,13 +73,11 @@ Singleton {
     }
 
     function random(): void {
-        const imgs = []
-        for (let i = 0; i < folderModel.count; ++i) {
-            if (!(folderModel.get(i, "fileIsDir") ?? false))
-                imgs.push(folderModel.get(i, "filePath"))
-        }
-        if (imgs.length === 0) return
-        const pick = imgs[Math.floor(Math.random() * imgs.length)]
-        if (pick) apply(String(pick))
+        // FolderListModel inside Singleton stays Null in Qt6; shell pick is reliable anywhere.
+        randomExec.exec([
+            "sh", "-c",
+            "find \"$1\" -maxdepth 1 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) 2>/dev/null | shuf -n 1",
+            "--", root.folder
+        ])
     }
 }
