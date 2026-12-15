@@ -53,17 +53,12 @@ ColumnLayout {
         title: "Gogh Presets (" + root.themeList.length + ")"
         icon: "gradient"
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 8
-
-            SettingText {
-                icon: "search"
-                label: "Filter themes"
-                placeholder: "gruvbox, catppuccin, nord, tokyo..."
-                textValue: root.filterText
-                onCommitted: v => root.filterText = v
-            }
+        SettingText {
+            icon: "search"
+            label: "Filter themes"
+            placeholder: "gruvbox, catppuccin, nord, tokyo..."
+            textValue: root.filterText
+            onCommitted: v => root.filterText = v
         }
 
         SettingChoice {

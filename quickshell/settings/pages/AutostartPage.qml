@@ -4,12 +4,11 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.core
 import qs.settings.ui
 
 ColumnLayout {
     id: root
-    spacing: 14
+    spacing: 24
 
     readonly property string startupPath: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/niri/config.d/50-startup.kdl"
     property var entries: []
@@ -30,38 +29,35 @@ ColumnLayout {
 
     SectionCard {
         title: "Niri Startup Commands"
-        icon: "rocket_launch"
         description: root.startupPath
 
-        Repeater {
-            model: root.entries
-            delegate: Rectangle {
-                required property string modelData
-                Layout.fillWidth: true
-                height: 36
-                radius: Appearance.rounding.small
-                color: Appearance.colors.colLayer2
-
-                RowLayout {
-                    anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
-                    spacing: 8
-                    MaterialSymbol { text: "terminal"; iconSize: 16; color: Appearance.colors.colPrimary }
-                    Text {
-                        text: modelData
-                        color: Appearance.colors.colOnLayer1
-                        font.pixelSize: 12
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+            Repeater {
+                model: root.entries
+                delegate: Item {
+                    required property string modelData
+                    required property int index
+                    Layout.fillWidth: true
+                    implicitHeight: row.implicitHeight
+                    SettingRow {
+                        id: row
+                        width: parent.width
+                        tileTop: parent.index === 0
+                        tileBottom: parent.index === root.entries.length - 1
+                        icon: "terminal"
+                        label: parent.modelData
                     }
                 }
             }
         }
 
-        Text {
+        SettingRow {
             visible: root.entries.length === 0
-            text: "No spawn-at-startup entries found at " + root.startupPath
-            color: Appearance.colors.colSubtext
-            font.pixelSize: 12
+            icon: "info"
+            label: "No spawn-at-startup entries found"
+            description: root.startupPath
         }
 
         SettingAction {

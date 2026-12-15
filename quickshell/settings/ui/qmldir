@@ -6,3 +6,4 @@ SettingSlider 1.0 SettingSlider.qml
 SettingChoice 1.0 SettingChoice.qml
 SettingText 1.0 SettingText.qml
 SettingAction 1.0 SettingAction.qml
+SettingRow 1.0 SettingRow.qml

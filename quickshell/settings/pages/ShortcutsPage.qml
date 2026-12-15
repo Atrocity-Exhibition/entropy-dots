@@ -9,7 +9,7 @@ import qs.settings.ui
 
 ColumnLayout {
     id: root
-    spacing: 14
+    spacing: 24
 
     readonly property string bindsPath: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/niri/config.d/70-binds.kdl"
     property var bindings: []
@@ -38,11 +38,24 @@ ColumnLayout {
     }
 
     SectionCard {
+        title: "Cheatsheet Overlay"
+
+        SettingSwitch { icon: "apps"; label: "Show category icons"; configKey: "shortcuts.showIcons"; defaultValue: true }
+        SettingSwitch { icon: "density_small"; label: "Compact rows"; configKey: "shortcuts.compact"; defaultValue: false }
+        SettingAction {
+            icon: "keyboard"
+            label: "Open Cheatsheet Overlay"
+            description: "Requires entropy shell running (or Mod+/)"
+            buttonText: "Toggle"
+            onActivated: Quickshell.execDetached(["entropy", "ipc", "cheatsheet", "toggle"])
+        }
+    }
+
+    SectionCard {
         title: "Keybindings (" + root.bindings.length + ")"
-        icon: "edit"
 
         SettingAction {
-            icon: "terminal"
+            icon: "edit"
             label: "Edit 70-binds.kdl in Foot"
             description: root.bindsPath
             buttonText: "Open"
@@ -58,32 +71,23 @@ ColumnLayout {
             onCommitted: v => root.filterText = v
         }
 
-        Repeater {
-            model: root.filtered
-            delegate: Rectangle {
-                required property var modelData
-                Layout.fillWidth: true
-                height: 32
-                radius: Appearance.rounding.small
-                color: Appearance.colors.colLayer2
-
-                RowLayout {
-                    anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
-                    spacing: 12
-                    Text {
-                        text: modelData.key
-                        color: Appearance.colors.colPrimary
-                        font.pixelSize: 12
-                        font.bold: true
-                        Layout.preferredWidth: 180
-                        elide: Text.ElideRight
-                    }
-                    Text {
-                        text: modelData.action
-                        color: Appearance.colors.colOnLayer1
-                        font.pixelSize: 12
-                        Layout.fillWidth: true
-                        elide: Text.ElideRight
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+            Repeater {
+                model: root.filtered
+                delegate: Item {
+                    required property var modelData
+                    required property int index
+                    Layout.fillWidth: true
+                    implicitHeight: row.implicitHeight
+                    SettingRow {
+                        id: row
+                        width: parent.width
+                        tileTop: parent.index === 0
+                        tileBottom: parent.index === root.filtered.length - 1
+                        label: parent.modelData.key
+                        valueText: parent.modelData.action
                     }
                 }
             }

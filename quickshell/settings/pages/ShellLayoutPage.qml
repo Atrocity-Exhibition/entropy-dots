@@ -6,25 +6,30 @@ import qs.core
 import qs.settings.ui
 
 ColumnLayout {
-    spacing: 14
+    spacing: 24
 
     SectionCard {
         title: "Active Surface Layout"
-        icon: "dashboard_customize"
 
-        Text {
-            text: "Bar: " + (Config.options?.bar?.style ?? "classic") + " (" + (Config.options?.bar?.position ?? "top") + ")"
-            color: Appearance.colors.colOnLayer1; font.pixelSize: 13
+        SettingRow {
+            icon: "toolbar"
+            label: "Bar"
+            valueText: (Config.options?.bar?.style ?? "classic") + " (" + (Config.options?.bar?.position ?? "top") + ")"
         }
-        Text {
-            text: "Dock: " + ((Config.options?.dock?.enable ?? true) ? ((Config.options?.dock?.style ?? "notch") + " at " + (Config.options?.dock?.position ?? "bottom")) : "disabled")
-            color: Appearance.colors.colOnLayer1; font.pixelSize: 13
+        SettingRow {
+            icon: "call_to_action"
+            label: "Dock"
+            valueText: (Config.options?.dock?.enable ?? true)
+                ? ((Config.options?.dock?.style ?? "notch") + " at " + (Config.options?.dock?.position ?? "bottom"))
+                : "disabled"
         }
-        Text {
-            text: "Workspace Strip: " + ((Config.options?.workspaceStrip?.enable ?? false) ? (Config.options?.workspaceStrip?.edge ?? "left") : "disabled")
-            color: Appearance.colors.colOnLayer1; font.pixelSize: 13
+        SettingRow {
+            icon: "view_sidebar"
+            label: "Workspace Strip"
+            valueText: (Config.options?.workspaceStrip?.enable ?? false)
+                ? (Config.options?.workspaceStrip?.edge ?? "left")
+                : "disabled"
         }
-
         SettingChoice {
             icon: "vertical_align_top"
             label: "Bar Position"
