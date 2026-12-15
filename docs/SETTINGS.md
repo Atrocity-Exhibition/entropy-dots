@@ -1,6 +1,6 @@
 # settings.qml — Unified Settings Specification
 
-`settings.qml` mirrors iNiR's `ii` Material 3 Expressive two-pane Settings layout, controls, switches, segmented button groups, thick M3 sliders, tonal `PageBadge` navigation tiles, and `SettingsHome` layout—stripped of shell-family switching (`iRiS`/`Waffle`/`Nihil`), `Mascot`, `Hub`, `Arrange`, and `Control Panel`.
+`settings.qml` mirrors the user's active iNiR `ii` **Classic (`v2.33`)** Settings layout (`SettingsChrome` classic header, slim ALL-CAPS rail with sliding spring pill, bordered content panel with hairline header, bordered `SectionCard`s, `StyledSwitch` pill toggles, `SelectionGroupButton` segmented bars, thick M3 `SettingSlider`s, and `SettingsHome`)—stripped of shell-family switching (`iRiS`/`Waffle`/`Nihil`), `Mascot`, `Hub`, `Arrange`, and `AI`.
 
 Navigation, categories, search topics, and all 21 pages live in `quickshell/settings/SettingsPageRegistry.qml` and render inside `quickshell/settings/SettingsWindow.qml`.
 
@@ -8,9 +8,9 @@ Navigation, categories, search topics, and all 21 pages live in `quickshell/sett
 
 ## 1. Visual & Layout Parity with iNiR (`ii` / M3 Expressive)
 
-- **Chrome (`SettingsWindow.qml`)**: `1240x820` two-pane window (`280px` left rail + scrollable page host with hidden scrollbars, pill search bar with `Ctrl+F` keycaps, `Up/Down/Enter` search navigation, and tonal category `PageBadge` circles).
-- **Segmented Tiles (`quickshell/settings/ui/`)**:
-  - `SectionCard` — subheader above a `2px`-spaced contiguous stack of tiles (`20px` outer corners, `4px` inner joints).
+- **Chrome (`SettingsWindow.qml`)**: `1240x820` Classic window: `52px` top header (`Settings` + username left, centered `Search settings` pill with `Ctrl+F` keycaps, theme/reload/lock icon actions right), `192px` slim rail (`ALL-CAPS` accent section headers + `34px` rows with sliding spring pill indicator), and a full-height bordered content panel (`48px` icon-chip header + hairline divider).
+- **Controls (`quickshell/settings/ui/`)**:
+  - `SectionCard` — bordered `colLayer1` card (`12px` radius) with accent icon header and plain hoverable rows inside.
   - `SettingSwitch` — full M3 `52x32 @ 0.7` pill switch with morphing thumb (`check` / `close` glyphs inside thumb) and hover halo.
   - `SettingChoice` — connected segmented pill group (`SelectionGroupButton` styling where the active item morphs to full pill `height / 2` in `colPrimary`).
   - `SettingSlider` — thick `16px` M3 track (`colPrimary` / `colSecondaryContainer`), `4px` gap cut around the vertical pill handle, stop dot, and tonal readout pill.
