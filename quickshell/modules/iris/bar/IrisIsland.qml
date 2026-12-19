@@ -18,17 +18,12 @@ import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.shared.mediaControls.components
 import qs.modules.iris.style
-import qs.modules.iris.widgets as IrisFaces
 import "island/NoticeSamples.js" as NoticeSamples
 import qs.modules.iris.components
 import qs.modules.iris.frame
 import qs.modules.iris.pieces
 import qs.modules.iris.bar.island
-import qs.modules.iris.control
-import qs.modules.iris.edit
-import qs.modules.iris.stage
 import qs.modules.iris.state
-import qs.modules.iris.settings
 
 Item {
     id: root
@@ -687,7 +682,7 @@ Item {
         repeat: true
         running: root.noticeOn("upcoming") && root.focusedOutput
         onTriggered: {
-            const entry = IrisFaces.IrisFaceData.nextEntry(Date.now(), 11)
+            const entry = IrisFaceData.nextEntry(Date.now(), 11)
             if (entry.running || entry.title.length === 0 || entry.start <= 0) return
             const mark = [10, 5, 1].filter(at => at <= root.upcomingLead).find(at => entry.left <= at && entry.left > at - 1)
             const key = entry.start + ":" + mark
@@ -865,7 +860,7 @@ Item {
         ? Math.min(Math.max(600, Math.min(1400, Number(root.options?.dashboardWidth ?? 840))) * root.d,
             Math.max(360 * root.d, (root.targetScreen?.width ?? 1280) * 0.72))
         : root.effectivePage === "controls" ? (Math.max(340, Number(Config.options?.iris?.controlCenter?.width ?? 360))
-            + (IrisState.controlEdit ? IrisControlOptions.editorExtra : 0)) * root.d + 2 * root.padding
+            ) * root.d + 2 * root.padding
             : (root.effectivePage === "activity" ? root.pageWidth * 384 / 440 : root.pageWidth) * root.d
     readonly property int navButtons: root.navEntries.filter(entry => entry.kind !== "|").length
     readonly property int navDividers: root.navEntries.length - root.navButtons
@@ -3127,7 +3122,7 @@ Item {
                 bottomEdge: root.bottomEdge
                 lift: root.bandLift
                 heartLength: root.heartLength
-                readonly property var layoutZones: root.zoned ? IrisOptions.barZonesFor(root.targetScreen?.name ?? "") : [[], [], []]
+                readonly property var layoutZones: root.zoned ? IrisBarZones.barZonesFor(root.targetScreen?.name ?? "") : [[], [], []]
                 start: layoutZones[0]
                 center: layoutZones[1]
                 end: layoutZones[2]
@@ -3558,17 +3553,10 @@ Item {
                                 interactive: !root.dashboardMode && contentHeight > height
                                 contentHeight: cardContent.implicitHeight
                                 clip: true
-                                IrisCardContent {
+                                Item {
                                     id: cardContent
                                     width: parent.width
-                                    kind: cardPage.name
-                                    screenName: root.targetScreen?.name ?? ""
-                                    contentActive: cardPage.current && root.visualExpanded
-                                    bodyRadius: chassis.openRadius
-                                    bodyInset: root.padding
-                                    initialCalendarDate: root.dashboardMode ? root.dashboardSelectedDate : DateTime.clock.date
-                                    onCalendarDateSelected: value => { if (root.dashboardMode) root.dashboardSelectedDate = value }
-                                    onNavigate: root.expanded = false
+                                    implicitHeight: 0
                                 }
                             }
                         }
@@ -3592,7 +3580,7 @@ Item {
                             active: controlsPage.resident || controlsLoader.kept
                             asynchronous: !controlsPage.current
                             visible: active
-                            sourceComponent: IrisQuickPanel { width: controlsLoader.width; targetScreen: root.targetScreen; bodyRadius: chassis.openRadius; bodyInset: root.padding }
+                            sourceComponent: Item { implicitHeight: 0 }
                         }
                     }
                     Page {

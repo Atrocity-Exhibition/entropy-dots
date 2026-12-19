@@ -115,7 +115,7 @@ ContentPage {
     }
 
     SettingsCardSection {
-        visible: root.activeFamily === "ii"
+        visible: root.activeFamily === "ii" && MaterialFrame.supported
         expanded: true
         icon: "crop_free"
         title: Translation.tr("Frame")

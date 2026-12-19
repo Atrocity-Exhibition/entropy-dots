@@ -111,9 +111,8 @@ Item {
 
     readonly property bool barVertical: Config.options?.material?.bar?.vertical ?? false
     readonly property bool barPill: (Config.options?.material?.bar?.appearanceStyle ?? "classic") === "pill"
-    readonly property bool barM3: (Config.options?.material?.bar?.appearanceStyle ?? "classic") === "m3"
     readonly property bool barIris: (Config.options?.material?.bar?.appearanceStyle ?? "classic") === "iris"
-    readonly property bool barStock: !panelsRoot.barPill && !panelsRoot.barM3 && !panelsRoot.barIris
+    readonly property bool barStock: !panelsRoot.barPill && !panelsRoot.barIris
     readonly property bool pillHostActive: panelsRoot.barPill
         && !panelsRoot.barVertical
         && (Config.options?.enabledPanels ?? []).includes("iiBar")

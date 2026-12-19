@@ -6,7 +6,6 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
-import qs.modules.iris.widgets
 
 // World: the time here and a city's beside it, as the Clock app keeps them: a small watch, light by day and dark by night,
 // the city's name over its time, how far ahead or behind it is and a +1 when it is already tomorrow there. A second city

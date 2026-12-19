@@ -4,7 +4,6 @@ import QtQuick
 import Quickshell
 import qs.modules.common.widgets
 import qs.modules.iris.style
-import qs.modules.iris.background
 import qs.modules.iris.field
 
 EffectiveWallpaperView {

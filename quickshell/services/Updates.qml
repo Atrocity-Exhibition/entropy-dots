@@ -23,14 +23,8 @@ Singleton {
         const options = Config.options
         const panels = Array.from(options?.enabledPanels ?? [])
         switch (String(options?.panelFamily ?? "")) {
-        case "ii": {
-            const bar = options?.material?.bar
-            if (!panels.includes("iiBar") || bar?.appearanceStyle !== "m3")
-                return false
-            const layouts = bar?.m3?.layouts ?? {}
-            return ["leftLayout", "middleLayout", "rightLayout"].some(zone =>
-                Array.from(layouts[zone] ?? []).includes("updatesCount"))
-        }
+        case "ii":
+            return false
         case "waffle":
             return panels.includes("wBar")
         case "iris": {

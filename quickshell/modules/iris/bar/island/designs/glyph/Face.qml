@@ -7,7 +7,6 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
-import qs.modules.iris.widgets
 
 // Glyph: lamps set into the Island's rim, as on the back of a Nothing Phone, each one a fact you read by how far it
 // is lit. The foot is the battery (or the hour on a machine without one), the left side what waits in your

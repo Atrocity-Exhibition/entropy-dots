@@ -16,11 +16,11 @@ Removed pages: `waffle-style`, `iris` (family), `mascot`, `arrange`, `hub`.
 - **Effects** (`effects` — `EffectsConfig.qml`) — Blur backend, per-area glass/blur overrides, animations & low-power policy.
 - **Wallpaper** (`wallpaper` — `BackgroundConfig.qml`) — Wallpaper folders, multi-monitor & backdrop wallpapers, desktop visual effects.
 - **Panels** (`panels` — `GeneralConfig.qml`) — General panel timeouts, notifications, OSD, session, battery & close confirm.
-- **Bar** (`bar` — `BarConfig.qml`) — `Classic`, `Islands`, `Scenic`, `Frame`, `M3`, `Pill`, and **Notch (`iRiS`)** (`iris.bar.notch`) styles, positioning, clock, workspace indicator & module order.
+- **Bar** (`bar` — `BarConfig.qml`) — `Classic`, `Islands`, `Scenic`, `Frame`, `Pill` (with Ricelin Pill settings under **Bar › Pill**), and **Notch (`iRiS`)** (`iris.bar.notch`) styles, positioning, clock, workspace indicator & module order.
 - **Widgets** (`widgets` — `DesktopWidgetsConfig.qml`) — Desktop widgets & clock/weather/media faces (mascot removed).
 
 ### Shell
-- **Ricelin** (`ricelin` — `RicelinConfig.qml`) — Pill bar & Editorial/Angel/Aurora/Liquid/Regalia/ZZZ island styles.
+- **Ricelin** (`ricelin` — `RicelinConfig.qml`) — Shared Editorial/Angel/Aurora/Liquid/Regalia/ZZZ island surface styles (Pill bar settings live under **Bar › Pill**).
 - **Shell Layout** (`shell-layout` — `ShellLayoutConfig.qml`) — Move/resize persistent shell surfaces on screen.
 - **Orbit** (`orbit` — `OrbitConfig.qml`) — Enabled by default; orbital/stage overview, hot corner, layout, Trail & Stash.
 - **Dock** (`dock` — `DockConfig.qml`) — Dock style, height, pinned apps, auto-hide & indicators.

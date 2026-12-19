@@ -23,7 +23,7 @@ PillSurface {
         { page: "workspace-strip", icon: "sidebar-right", label: Translation.tr("Workspaces"), desc: Translation.tr("Workspace strip and navigation") },
         { page: "shortcuts", icon: "keyboard", label: Translation.tr("Shortcuts"), desc: Translation.tr("Keybindings reference") },
         { page: "system", icon: "cog", label: Translation.tr("System"), desc: Translation.tr("Audio, battery, language and lock") },
-        { page: "ricelin", icon: "sparkles", label: Translation.tr("Ricelin"), desc: Translation.tr("Pill and island appearance") }
+        { page: "ricelin", icon: "sparkles", label: Translation.tr("Ricelin"), desc: Translation.tr("Island surface appearance") }
     ]
 
     implicitHeight: header.height + 10 * s + divider.height + 8 * s + list.implicitHeight

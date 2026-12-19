@@ -248,8 +248,7 @@ Scope {
                             { displayName: Translation.tr("Classic"), icon: "toolbar", value: "classic" },
                             { displayName: Translation.tr("Islands"), icon: "linear_scale", value: "islands" },
                             { displayName: Translation.tr("Scenic"), icon: "gradient", value: "scenic" },
-                            { displayName: Translation.tr("Frame"), icon: "crop_free", value: "frame" },
-                            { displayName: Translation.tr("M3"), icon: "category", value: "m3" }
+                            { displayName: Translation.tr("Frame"), icon: "crop_free", value: "frame" }
                         ]
                     }
                     SheetTitle { text: Translation.tr("Position") }

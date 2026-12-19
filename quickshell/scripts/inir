@@ -47,6 +47,55 @@ fi
 # No binary runs here, or one older than this tree handed the command back. Setup brings the right one.
 unset INIR_CLI_DELEGATED INIR_BASH_LAUNCHER
 case "${1:-}" in
+    __awww)
+        shift
+        case "${1:-}" in
+            probe)
+                command -v awww 2>/dev/null || true
+                command -v awww-daemon 2>/dev/null || true
+                exit 0
+                ;;
+            stop)
+                awww kill >/dev/null 2>&1 || true
+                exit 0
+                ;;
+            paint)
+                shift
+                limit="${1:-20}"; shift || true
+                pairs=()
+                while [[ $# -gt 0 && "$1" != "--" ]]; do
+                    pairs+=("$1"); shift
+                done
+                [[ "${1:-}" == "--" ]] && shift
+                img_args=("$@")
+                # Fallback when inir-cli is absent: ensure the default-namespace daemon is up, paint, then report state.
+                if ! awww query >/dev/null 2>&1; then
+                    awww-daemon --no-cache >/dev/null 2>&1 &
+                    for _ in $(seq 1 40); do
+                        awww query >/dev/null 2>&1 && break
+                        sleep 0.05
+                    done
+                fi
+                pid="$(pgrep -xo awww-daemon 2>/dev/null || true)"
+                [[ -n "$pid" ]] && printf 'pid %s\n' "$pid"
+                i=0
+                while (( i + 1 < ${#pairs[@]} )); do
+                    outs="${pairs[i]}"
+                    file="${pairs[i+1]}"
+                    i=$((i + 2))
+                    if err="$(timeout "$limit" awww img -o "$outs" "${img_args[@]}" "$file" 2>&1)"; then
+                        printf 'ok %s %s\n' "$outs" "$(realpath -- "$file" 2>/dev/null || printf '%s' "$file")"
+                    else
+                        printf 'fail %s %s\n' "$outs" "${err//$'\n'/ }"
+                    fi
+                done
+                awww query 2>/dev/null || true
+                exit 0
+                ;;
+        esac
+        echo "inir: '__awww ${1:-}' needs the inir binary that comes with this version, and it is not here. Run: inir update" >&2
+        exit 1
+        ;;
     setup) shift ;;
     install|reinstall|update|doctor|rollback|uninstall) ;;
     *)

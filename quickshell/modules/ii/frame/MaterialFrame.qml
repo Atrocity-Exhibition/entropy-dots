@@ -9,7 +9,7 @@ import "Contour.js" as Contour
 QtObject {
     id: root
 
-    readonly property bool supported: (Config.options?.material?.bar?.appearanceStyle ?? "classic") === "m3"
+    readonly property bool supported: false
     readonly property bool active: supported && (Config.options?.material?.framed ?? false)
     readonly property var options: Config.options?.material?.frame ?? ({})
     readonly property real band: Math.round(Math.max(2, Math.min(40, Number(options.width ?? 8))) * Appearance.fontSizeScale)

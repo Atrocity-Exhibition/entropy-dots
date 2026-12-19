@@ -195,7 +195,7 @@ Singleton {
             key: "ricelin",
             name: Translation.tr("Ricelin"),
             icon: "jp:リ",
-            desc: Translation.tr("Pill bar and island surfaces"),
+            desc: Translation.tr("Island surfaces and skin"),
             essential: false,
             component: "modules/ii/settings/RicelinConfig.qml"
         },
@@ -705,8 +705,8 @@ Singleton {
             pageIndex: 2, pageName: root.pages[2].name,
             section: Translation.tr("Appearance & Layout"),
             label: Translation.tr("Bar appearance"),
-            description: Translation.tr("Bar surface style: classic, islands, scenic, frame, M3 or pill"),
-            keywords: ["bar", "appearance", "islands", "scenic", "frame", "m3", "material", "tonal", "pill", "surface", "floating", "capsule", "gradient", "outline"]
+            description: Translation.tr("Bar surface style: classic, islands, scenic, frame, pill or Notch (iRiS)"),
+            keywords: ["bar", "appearance", "islands", "scenic", "frame", "pill", "iris", "notch", "surface", "floating", "capsule", "gradient", "outline"]
         },
         {
             pageIndex: 2, pageName: root.pages[2].name,
@@ -717,27 +717,6 @@ Singleton {
         },
         {
             pageIndex: 2, pageName: root.pages[2].name,
-            section: Translation.tr("M3 Bar"),
-            label: Translation.tr("M3 layout and surfaces"),
-            description: Translation.tr("M3 presets, joined or separate pills, transparent mode, gaps and widget layout"),
-            keywords: ["m3", "material", "bar", "layout", "preset", "joined", "separate", "transparent", "surface", "gap", "left", "center", "right", "widgets"]
-        },
-        {
-            pageIndex: 2, pageName: root.pages[2].name,
-            section: Translation.tr("M3 Bar"),
-            label: Translation.tr("M3 media and dividers"),
-            description: Translation.tr("Media title, preferred player, width and divider appearance"),
-            keywords: ["m3", "media", "title", "artist", "player", "width", "divider", "line", "dot", "space"]
-        },
-        {
-            pageIndex: 2, pageName: root.pages[2].name,
-            section: Translation.tr("M3 Bar"),
-            label: Translation.tr("M3 resources and utility buttons"),
-            description: Translation.tr("Resource rings, thresholds, dock sizing and utility controls"),
-            keywords: ["m3", "resources", "cpu", "ram", "temperature", "disk", "swap", "threshold", "dock", "utility", "screenshot", "mic", "wallpaper"]
-        },
-        {
-            pageIndex: 21, pageName: root.pages[21].name,
             section: Translation.tr("Pill bar"),
             label: Translation.tr("Pill setup"),
             description: Translation.tr("Behavior, floating window overlap, entry points, readability, surfaces, modules and geometry"),
@@ -751,10 +730,10 @@ Singleton {
             keywords: ["islands", "bar", "inset", "padding", "capsule", "geometry", "spacing", "ricelin"]
         },
         {
-            pageIndex: 21, pageName: root.pages[21].name,
+            pageIndex: 2, pageName: root.pages[2].name,
             section: Translation.tr("Pill bar"),
             label: Translation.tr("Ricelin dialect"),
-            description: Translation.tr("Enable the Ricelin Pill bar and configure it in this page"),
+            description: Translation.tr("Enable the Ricelin Pill bar and configure it under Bar › Pill"),
             keywords: ["ricelin", "pill", "bar", "mode", "setup", "washi", "flame"]
         },
         {

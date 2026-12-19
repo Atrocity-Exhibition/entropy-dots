@@ -4,7 +4,6 @@ import QtQuick
 import qs.services
 import qs.modules.common.functions
 import qs.modules.iris.style
-import qs.modules.iris.widgets
 
 Row {
     id: root

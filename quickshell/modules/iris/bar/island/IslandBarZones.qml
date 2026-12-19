@@ -11,9 +11,6 @@ import qs.modules.iris.style
 import qs.modules.iris.components
 import qs.modules.iris.pieces
 import qs.modules.iris.state
-import qs.modules.iris.dock
-import qs.modules.iris.edit
-import qs.modules.iris.settings
 
 Item {
     id: zones
@@ -197,9 +194,9 @@ Item {
         IrisState.editSelection = IrisState.editSelection === "bar:" + kind ? "" : "bar:" + kind
     }
     function move(kind: string, zone: int, before: string): void {
-        const previous = JSON.stringify(IrisOptions.barZonesFor(zones.screenName))
-        IrisOptions.moveBarPiece(kind, zone, before, zones.screenName)
-        if (zone >= 0 && previous !== JSON.stringify(IrisOptions.barZonesFor(zones.screenName))) {
+        const previous = JSON.stringify(IrisBarZones.barZonesFor(zones.screenName))
+        IrisBarZones.moveBarPiece(kind, zone, before, zones.screenName)
+        if (zone >= 0 && previous !== JSON.stringify(IrisBarZones.barZonesFor(zones.screenName))) {
             zones.placedKind = kind
             placedFeedback.restart()
         }
@@ -256,7 +253,7 @@ Item {
     function keyboardMove(delta: int, across: bool): void {
         const kind = zones.selectedKind
         if (!zones.carriable(kind)) return
-        const lists = IrisOptions.barZonesFor(zones.screenName)
+        const lists = IrisBarZones.barZonesFor(zones.screenName)
         const zone = lists.findIndex(list => list.includes(kind))
         if (zone < 0) return
         if (across) {
@@ -483,12 +480,6 @@ Item {
         onWheel: wheel => wheel.accepted = true
         Keys.onPressed: event => {
             if (event.key === Qt.Key_Escape && zones.lifted.length) { zones.cancel(); event.accepted = true; return }
-            if ((event.modifiers & Qt.ControlModifier) !== 0 && (event.key === Qt.Key_Z || event.key === Qt.Key_Y)) {
-                if (event.key === Qt.Key_Y || (event.modifiers & Qt.ShiftModifier) !== 0) IrisEditHistory.redo()
-                else IrisEditHistory.undo()
-                event.accepted = true
-                return
-            }
             const ctrl = (event.modifiers & Qt.AltModifier) !== 0
             const along = zones.vertical ? [Qt.Key_Up, Qt.Key_Down] : [Qt.Key_Left, Qt.Key_Right]
             const across = zones.vertical ? [Qt.Key_Left, Qt.Key_Right] : [Qt.Key_Up, Qt.Key_Down]
@@ -749,7 +740,7 @@ Item {
                 flow: Grid.TopToBottom
                 Repeater {
                     id: appRows
-                    model: IrisDockOrder.entries.filter(app => app.appId !== "SEPARATOR")
+                    model: []
                     MouseArea {
                         id: button
                         required property var modelData
@@ -759,7 +750,7 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         Accessible.role: Accessible.Button
                         Accessible.name: modelData.appId
-                        onClicked: IrisDockOrder.activate(modelData)
+                        onClicked: {}
                         Rectangle {
                             anchors.fill: parent
                             radius: IrisStyle.capsule(height)

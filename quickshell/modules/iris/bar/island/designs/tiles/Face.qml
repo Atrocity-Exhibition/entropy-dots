@@ -6,7 +6,6 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
-import qs.modules.iris.widgets
 
 // Tiles · Pair: hour and minutes as two halves of one bar, the hour lit, a hair between them; a figure rolls over when it
 // changes. The day sits beside them as a small date stamp. Which tile is lit and the stamp are the person's

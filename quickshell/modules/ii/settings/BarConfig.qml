@@ -6,6 +6,7 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.ii.kit
 import qs.modules.ii.bar
+import qs.modules.ii.pill
 import qs.modules.common.functions
 
 ContentPage {
@@ -23,7 +24,8 @@ ContentPage {
         const sections = {
             "appearance & layout": "appearance",
             "sizing & surface": "appearance",
-            "m3 bar": "m3",
+            "pill bar": "pill",
+            "pill": "pill",
             "islands options": "islands",
             "audio spectrum": "spectrum",
             "behavior & clock": "behavior",
@@ -121,13 +123,13 @@ ContentPage {
         icon: "toolbar"
         title: Translation.tr("Bar")
         description: Translation.tr("Position and sizing, the bar surface styles, and the widgets and modules that live in the bar.")
-        summary: Translation.tr("Shape · M3 · Islands · Spectrum · Behavior · Modules")
+        summary: Translation.tr("Shape · Pill · Islands · Spectrum · Behavior · Modules")
         currentValue: root.activeSection
         onSelected: value => root.activeSection = value
         options: [
             { displayName: Translation.tr("Shape & position"), icon: "style", value: "appearance" },
-            { displayName: Translation.tr("M3 bar"), icon: "category", value: "m3",
-              dimmed: (Config.options?.material?.bar?.appearanceStyle ?? "classic") !== "m3" },
+            { displayName: Translation.tr("Pill"), icon: "blur_on", value: "pill",
+              dimmed: (Config.options?.material?.bar?.appearanceStyle ?? "classic") !== "pill" },
             { displayName: Translation.tr("Islands"), icon: "linear_scale", value: "islands",
               dimmed: (Config.options?.material?.bar?.appearanceStyle ?? "classic") !== "islands" },
             { displayName: Translation.tr("Audio spectrum"), icon: "graphic_eq", value: "spectrum" },
@@ -140,22 +142,10 @@ ContentPage {
         loading: root._taskLoadingCount > 0
         text: Translation.tr("Loading section…")
     }
-    property bool m3ControlsReady: false
     property bool spectrumControlsReady: false
     Component.onCompleted: Qt.callLater(() => {
-        root.m3ControlsReady = true
         root.spectrumControlsReady = true
     })
-
-    function setM3Value(path, value): void {
-        if (root.m3ControlsReady)
-            Config.setNestedValue(path, value)
-    }
-
-    function setM3Values(values): void {
-        if (root.m3ControlsReady)
-            Config.setNestedValues(values)
-    }
 
     // Conflict detection helpers
     readonly property bool isCardStyle: Config.options?.material?.bar?.cornerStyle === 3
@@ -252,142 +242,9 @@ ContentPage {
     // their own (islands capsules, scenic scrim, frame outline, pill).
     readonly property bool cornerStyleApplies: (Config.options?.material?.bar?.appearanceStyle ?? "classic") === "classic"
     readonly property bool stockHorizontalLayoutActive: !(Config.options?.material?.bar?.vertical ?? false)
-        && !["m3", "pill", "iris"].includes(Config.options?.material?.bar?.appearanceStyle ?? "classic")
-    readonly property bool taskbarModeSupported: ((Config.options?.material?.bar?.vertical ?? false)
-            && (Config.options?.material?.bar?.appearanceStyle ?? "classic") !== "m3")
+        && !["pill", "iris"].includes(Config.options?.material?.bar?.appearanceStyle ?? "classic")
+    readonly property bool taskbarModeSupported: (Config.options?.material?.bar?.vertical ?? false)
         || root.stockHorizontalLayoutActive
-
-    function detectM3LayoutPreset(): string {
-        const left = JSON.stringify(Config.options?.material?.bar?.m3?.layouts?.leftLayout ?? [])
-        const middle = JSON.stringify(Config.options?.material?.bar?.m3?.layouts?.middleLayout ?? [])
-        const right = JSON.stringify(Config.options?.material?.bar?.m3?.layouts?.rightLayout ?? [])
-        if (left === JSON.stringify(["leftSidebarButton", "media", "workspaces"])
-                && middle === JSON.stringify(["docktoPanel"])
-                && right === JSON.stringify(["utilButtons", "weatherBar", "clockWidget", "systemIcons", "rightSidebarButton"]))
-            return "compact"
-        if (left === JSON.stringify(["media", "workspaces"])
-                && middle === JSON.stringify(["visualizer", "docktoPanel", "visualizer"])
-                && right === JSON.stringify(["utilButtons", "systemIcons", "weatherBar", "clockWidget"]))
-            return "showcase"
-        if (left === JSON.stringify(["leftSidebarButton", "workspaces", "activeWindow"])
-                && middle === JSON.stringify(["docktoPanel"])
-                && right === JSON.stringify(["resources", "networkSpeed", "updatesCount", "clockWidget", "powerButton"]))
-            return "information"
-        return "custom"
-    }
-
-    readonly property string m3LayoutPreset: {
-        const stored = Config.options?.material?.bar?.m3?.layoutMode ?? "auto"
-        if (stored === "custom")
-            return "custom"
-        const detected = root.detectM3LayoutPreset()
-        if (["compact", "showcase", "information"].includes(stored))
-            return detected === stored ? stored : detected
-        return detected
-    }
-
-    function currentM3Layouts(): var {
-        return {
-            left: Array.from(Config.options?.material?.bar?.m3?.layouts?.leftLayout ?? []),
-            middle: Array.from(Config.options?.material?.bar?.m3?.layouts?.middleLayout ?? []),
-            right: Array.from(Config.options?.material?.bar?.m3?.layouts?.rightLayout ?? [])
-        }
-    }
-
-    function moveM3Widget(sourceSection, sourceIndex, id, targetSection, targetIndex): bool {
-        if (!root.m3ControlsReady)
-            return false
-        return BarModules.move(sourceSection, sourceIndex, targetSection, targetIndex, "m3")
-    }
-
-    function updateM3CustomLayout(side, list): void {
-        if (!root.m3ControlsReady) return
-        BarModules.setIds(side, list, "m3")
-    }
-
-    function applyM3LayoutPreset(value): void {
-        if (!root.m3ControlsReady) return
-
-        if (value === "custom") {
-            const saved = Config.options?.material?.bar?.m3?.customLayoutSaved ?? false
-            if (saved) {
-                root.setM3Values({
-                    "material.bar.m3.layoutMode": "custom",
-                    "material.bar.m3.layouts.leftLayout": Array.from(Config.options?.material?.bar?.m3?.customLayouts?.leftLayout ?? []),
-                    "material.bar.m3.layouts.middleLayout": Array.from(Config.options?.material?.bar?.m3?.customLayouts?.middleLayout ?? []),
-                    "material.bar.m3.layouts.rightLayout": Array.from(Config.options?.material?.bar?.m3?.customLayouts?.rightLayout ?? [])
-                })
-            } else {
-                const current = root.currentM3Layouts()
-                root.setM3Values({
-                    "material.bar.m3.layoutMode": "custom",
-                    "material.bar.m3.customLayoutSaved": true,
-                    "material.bar.m3.customLayouts.leftLayout": current.left,
-                    "material.bar.m3.customLayouts.middleLayout": current.middle,
-                    "material.bar.m3.customLayouts.rightLayout": current.right
-                })
-            }
-            return
-        }
-
-        const updates = ({ "material.bar.m3.layoutMode": value })
-        if (root.m3LayoutPreset === "custom" || root.detectM3LayoutPreset() === "custom") {
-            const current = root.currentM3Layouts()
-            updates["material.bar.m3.customLayoutSaved"] = true
-            updates["material.bar.m3.customLayouts.leftLayout"] = current.left
-            updates["material.bar.m3.customLayouts.middleLayout"] = current.middle
-            updates["material.bar.m3.customLayouts.rightLayout"] = current.right
-        }
-
-        if (value === "compact") {
-            updates["material.bar.m3.layouts.leftLayout"] = ["leftSidebarButton", "media", "workspaces"]
-            updates["material.bar.m3.layouts.middleLayout"] = ["docktoPanel"]
-            updates["material.bar.m3.layouts.rightLayout"] = ["utilButtons", "weatherBar", "clockWidget", "systemIcons", "rightSidebarButton"]
-        } else if (value === "showcase") {
-            updates["material.bar.m3.layouts.leftLayout"] = ["media", "workspaces"]
-            updates["material.bar.m3.layouts.middleLayout"] = ["visualizer", "docktoPanel", "visualizer"]
-            updates["material.bar.m3.layouts.rightLayout"] = ["utilButtons", "systemIcons", "weatherBar", "clockWidget"]
-        } else if (value === "information") {
-            updates["material.bar.m3.layouts.leftLayout"] = ["leftSidebarButton", "workspaces", "activeWindow"]
-            updates["material.bar.m3.layouts.middleLayout"] = ["docktoPanel"]
-            updates["material.bar.m3.layouts.rightLayout"] = ["resources", "networkSpeed", "updatesCount", "clockWidget", "powerButton"]
-        }
-        root.setM3Values(updates)
-    }
-
-    readonly property var m3Widgets: BarModules.m3Widgets
-
-    function m3WidgetName(id): string {
-        return root.m3Widgets.find(widget => widget.id === id)?.name ?? id
-    }
-
-    function m3WidgetDescription(id): string {
-        return root.m3Widgets.find(widget => widget.id === id)?.description ?? ""
-    }
-
-    function m3WidgetIcon(id): string {
-        return root.m3Widgets.find(widget => widget.id === id)?.icon ?? "widgets"
-    }
-
-    function m3WidgetHint(id): string {
-        return Translation.tr("Add %1 to the Left, Center or Right layout below to enable these controls.")
-            .arg(root.m3WidgetName(id))
-    }
-
-    readonly property var activeM3Widgets: [
-        ...(Config.options?.material?.bar?.m3?.layouts?.leftLayout ?? []),
-        ...(Config.options?.material?.bar?.m3?.layouts?.middleLayout ?? []),
-        ...(Config.options?.material?.bar?.m3?.layouts?.rightLayout ?? [])
-    ]
-
-    function m3HasWidget(id): bool {
-        return root.activeM3Widgets.includes(id)
-    }
-
-    function availableM3Widgets(): var {
-        return root.m3Widgets.filter(widget =>
-            !root.activeM3Widgets.includes(widget.id) || BarModules.m3Multiple.includes(widget.id))
-    }
 
     // Corner style compatibility per global style
     readonly property bool hugNeedsBackground: isHugStyle && !showBackground
@@ -449,7 +306,6 @@ ContentPage {
                         { displayName: Translation.tr("Islands"), icon: "linear_scale", value: "islands" },
                         { displayName: Translation.tr("Scenic"), icon: "gradient", value: "scenic" },
                         { displayName: Translation.tr("Frame"), icon: "crop_free", value: "frame" },
-                        { displayName: Translation.tr("M3"), icon: "category", value: "m3" },
                         { displayName: Translation.tr("Pill"), icon: "blur_on", value: "pill" },
                         { displayName: Translation.tr("Notch (iRiS)"), icon: "visibility", value: "iris" }
                     ]
@@ -457,7 +313,7 @@ ContentPage {
 
                 SettingsNote {
                     icon: "toolbar"
-                    text: Translation.tr("Decides the bar surface style. Islands and M3 work on any edge; the rest are horizontal only.")
+                    text: Translation.tr("Decides the bar surface style. Islands works on any edge; the rest are horizontal only.")
                 }
 
                 SettingsSwitch {
@@ -476,7 +332,7 @@ ContentPage {
                     buttonRadius: Appearance.rounding.small
                     colBackground: Appearance.colors.colLayer1
                     colBackgroundHover: Appearance.colors.colLayer1Hover
-                    onClicked: GlobalStates.openSettingsAt("ricelin")
+                    onClicked: root.activeSection = "pill"
 
                     RowLayout {
                         anchors.fill: parent
@@ -571,800 +427,48 @@ ContentPage {
     }
 
     LazySection {
-        requested: root.isIiActive && root.activeSection === "m3"
+        requested: root.isIiActive && root.activeSection === "pill"
         sourceComponent: Component {
             SettingsCardSection {
-                settingsTaskSection: "m3"
+                settingsTaskSection: "pill"
                 expanded: true
-        icon: "category"
-        title: Translation.tr("M3 Bar")
+                icon: "blur_on"
+                title: Translation.tr("Pill bar")
 
-        SettingsGroup {
-
-            SettingsNote {
-                visible: (Config.options?.material?.bar?.appearanceStyle ?? "classic") !== "m3"
-                icon: "info"
-                text: Translation.tr("These options configure the M3 bar and take effect when M3 is the active bar appearance.")
-            }
-
-            RippleButton {
-                visible: (Config.options?.material?.bar?.appearanceStyle ?? "classic") !== "m3"
-                Layout.fillWidth: true
-                implicitHeight: 40
-                buttonRadius: Appearance.rounding.small
-                colBackground: Appearance.colors.colLayer1
-                colBackgroundHover: Appearance.colors.colLayer1Hover
-                onClicked: Config.setNestedValue("material.bar.appearanceStyle", "m3")
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 8
-                    MaterialSymbol {
-                        text: "category"
-                        iconSize: 18
-                        color: Appearance.colors.colPrimary
-                    }
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: Translation.tr("Switch the bar to M3 appearance")
-                        font.pixelSize: Appearance.font.pixelSize.small
-                        font.weight: Font.Medium
-                    }
-                }
-            }
-
-            ContentSubsection {
-                visible: (Config.options?.material?.bar?.appearanceStyle ?? "classic") === "m3"
-                title: Translation.tr("M3 options")
-
-                ContentSubsection {
-                    title: Translation.tr("Layout and grouping")
-
-                    ConfigSelectionArray {
-                        currentValue: root.m3LayoutPreset
-                        onSelected: newValue => root.applyM3LayoutPreset(newValue)
-                    options: [
-                        { displayName: Translation.tr("Compact"), icon: "view_compact", value: "compact" },
-                        { displayName: Translation.tr("Showcase"), icon: "graphic_eq", value: "showcase" },
-                        { displayName: Translation.tr("Information"), icon: "monitoring", value: "information" },
-                        { displayName: Translation.tr("Custom layout"), icon: "tune", value: "custom" }
-                    ]
-                }
-
-                    ConfigSelectionArray {
-                        setting: "material.bar.m3.borderless"
-                        currentValue: Config.options?.material?.bar?.m3?.borderless ?? "pills"
-                        onSelected: newValue => root.setM3Value("material.bar.m3.borderless", newValue)
-                        options: [
-                            { displayName: Translation.tr("Joined pills"), icon: "join", value: "pills" },
-                            { displayName: Translation.tr("Separate pills"), icon: "space_bar", value: "separated" },
-                            { displayName: Translation.tr("Transparent"), icon: "opacity", value: "transparent" }
-                        ]
-                    }
-
-                    SettingsNote {
-                        icon: "palette"
-                        text: Translation.tr("Joined keeps one island per section with semantic accents. Separate gives each widget its own tonal capsule. Transparent removes every surface and uses on-surface content colors.")
-                    }
-                }
-
-                Item {
-                    id: m3LayoutEditor
-                    Layout.fillWidth: true
-                    implicitHeight: m3LayoutGrid.implicitHeight
-
-                    GridLayout {
-                        id: m3LayoutGrid
-                        width: parent.width
-                        columns: width >= 720 ? 3 : width >= 480 ? 2 : 1
-                        columnSpacing: 8
-                        rowSpacing: 8
-
-                        M3LayoutSection {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignTop
-                            sectionTitle: Translation.tr("Left")
-                            sectionKey: "left"
-                            orderHint: Translation.tr("Top to bottom")
-                            layout: Config.options?.material?.bar?.m3?.layouts?.leftLayout ?? []
-                            availableWidgets: root.availableM3Widgets()
-                            getWidgetName: root.m3WidgetName
-                            getWidgetDescription: root.m3WidgetDescription
-                            getWidgetIcon: root.m3WidgetIcon
-                            onUpdate: list => root.updateM3CustomLayout("left", list)
-                            onMove: root.moveM3Widget
-                            dragOverlay: m3DragOverlay
-                        }
-
-                        M3LayoutSection {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignTop
-                            sectionTitle: Translation.tr("Center")
-                            sectionKey: "middle"
-                            orderHint: Translation.tr("Top to bottom")
-                            layout: Config.options?.material?.bar?.m3?.layouts?.middleLayout ?? []
-                            availableWidgets: root.availableM3Widgets()
-                            getWidgetName: root.m3WidgetName
-                            getWidgetDescription: root.m3WidgetDescription
-                            getWidgetIcon: root.m3WidgetIcon
-                            onUpdate: list => root.updateM3CustomLayout("middle", list)
-                            onMove: root.moveM3Widget
-                            dragOverlay: m3DragOverlay
-                        }
-
-                        M3LayoutSection {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignTop
-                            sectionTitle: Translation.tr("Right")
-                            sectionKey: "right"
-                            orderHint: Translation.tr("Top to bottom")
-                            layout: Config.options?.material?.bar?.m3?.layouts?.rightLayout ?? []
-                            availableWidgets: root.availableM3Widgets()
-                            getWidgetName: root.m3WidgetName
-                            getWidgetDescription: root.m3WidgetDescription
-                            getWidgetIcon: root.m3WidgetIcon
-                            onUpdate: list => root.updateM3CustomLayout("right", list)
-                            onMove: root.moveM3Widget
-                            dragOverlay: m3DragOverlay
-                        }
-                    }
-
-                    Item {
-                        id: m3DragOverlay
-                        anchors.fill: parent
-                        z: 1000
-                        clip: false
-                    }
-                }
-
-                SettingsNote {
-                    icon: "drag_indicator"
-                    text: Translation.tr("Drag by the handle to reorder or move widgets between zones. The insertion line marks the exact drop position. Each list renders top to bottom as left to right in the bar.")
-                }
-
-                SettingsNote {
-                    visible: root.m3LayoutPreset === "custom"
-                    icon: "info"
-                    text: Translation.tr("Custom layout active. Presets only replace the live bar; your last custom Left, Center and Right arrangement is saved and restored when you return to Custom layout.")
-                }
-
-                ContentSubsection {
-                    title: Translation.tr("Visible content and behavior")
-
-                ConfigRow {
-                    uniform: true
+                SettingsGroup {
                     SettingsSwitch {
-                        setting: "material.bar.m3.showBackground"
-                        buttonIcon: "branding_watermark"
-                        text: Translation.tr("Show background")
-                        checked: Config.options?.material?.bar?.m3?.showBackground ?? true
-                        onCheckedChanged: root.setM3Value("material.bar.m3.showBackground", checked)
-                    }
-                    SettingsSwitch {
-                        setting: "material.bar.m3.tooltips.clickToShow"
-                        enabled: root.m3HasWidget("weatherBar") || root.m3HasWidget("clockWidget")
-                            || root.m3HasWidget("resources") || root.m3HasWidget("networkSpeed")
-                            || root.m3HasWidget("batteryIndicator")
-                        opacity: enabled ? 1 : 0.45
-                        buttonIcon: "tooltip"
-                        text: Translation.tr("Open details on click")
-                        checked: Config.options?.material?.bar?.m3?.tooltips?.clickToShow ?? false
-                        onCheckedChanged: root.setM3Value("material.bar.m3.tooltips.clickToShow", checked)
-                    }
-                }
-
-                SettingsNote {
-                    visible: !(root.m3HasWidget("weatherBar") || root.m3HasWidget("clockWidget")
-                        || root.m3HasWidget("resources") || root.m3HasWidget("networkSpeed")
-                        || root.m3HasWidget("batteryIndicator"))
-                    icon: "info"
-                    text: Translation.tr("Open details on click needs a widget with a details popup in the layout: Weather, Clock, Resources, Network Speed or Battery.")
-                }
-
-                ConfigRow {
-                    uniform: true
-                    SettingsSwitch {
-                        setting: "material.bar.m3.indicators.notifications.showUnreadCount"
-                        enabled: root.m3HasWidget("systemIcons") || root.m3HasWidget("notificationUnreadCount")
-                        opacity: enabled ? 1 : 0.45
-                        buttonIcon: "notifications"
-                        text: Translation.tr("Unread count")
-                        checked: Config.options?.material?.bar?.m3?.indicators?.notifications?.showUnreadCount ?? false
-                        onCheckedChanged: root.setM3Value("material.bar.m3.indicators.notifications.showUnreadCount", checked)
-                    }
-                    SettingsSwitch {
-                        setting: "material.bar.m3.verbose"
-                        enabled: root.m3HasWidget("clockWidget") || root.m3HasWidget("systemIcons")
-                            || root.m3HasWidget("media")
-                        opacity: enabled ? 1 : 0.45
-                        buttonIcon: "notes"
-                        text: Translation.tr("Verbose labels")
-                        checked: Config.options?.material?.bar?.m3?.verbose ?? true
-                        onCheckedChanged: root.setM3Value("material.bar.m3.verbose", checked)
-                    }
-                }
-
-                SettingsNote {
-                    visible: !(root.m3HasWidget("systemIcons") || root.m3HasWidget("notificationUnreadCount"))
-                    icon: "info"
-                    text: Translation.tr("Unread count needs System Icons or Unread Notifications in the layout.")
-                }
-
-                SettingsNote {
-                    visible: !(root.m3HasWidget("clockWidget") || root.m3HasWidget("systemIcons")
-                        || root.m3HasWidget("media"))
-                    icon: "info"
-                    text: Translation.tr("Verbose labels needs Clock, System Icons or Media in the layout.")
-                }
-
-                }
-
-                ContentSubsection {
-                    visible: root.m3HasWidget("clockWidget")
-                    title: Translation.tr("Clock")
-
-                    ConfigRow {
-                        uniform: true
-
-                        FontSelector {
-                            id: m3TimeFontSelector
-                            setting: "material.bar.m3.clock.timeFontFamily"
-                            label: Translation.tr("Time font")
-                            icon: "schedule"
-                            selectedFont: Config.options?.material?.bar?.m3?.clock?.timeFontFamily ?? ""
-                            onSelectedFontChanged: {
-                                root.setM3Value("material.bar.m3.clock.timeFontFamily", selectedFont)
-                            }
-                            Connections {
-                                target: Config.options?.material?.bar?.m3?.clock ?? null
-                                function onTimeFontFamilyChanged() {
-                                    m3TimeFontSelector.selectedFont = Config.options.material.bar.m3.clock.timeFontFamily
-                                }
-                            }
+                        setting: "material.bar.appearanceStyle"
+                        buttonIcon: "blur_on"
+                        text: Translation.tr("Use Pill bar")
+                        checked: root.barAppearance === "pill"
+                        onCheckedChanged: {
+                            if (checked !== (root.barAppearance === "pill"))
+                                Config.setNestedValue("material.bar.appearanceStyle", checked ? "pill" : "classic");
                         }
-
-                        ConfigSpinBox {
-                            setting: "material.bar.m3.clock.timePixelSize"
-                            icon: "schedule"
-                            text: Translation.tr("Time size (px)")
-                            description: Translation.tr("0 = inherit global size")
-                            value: Config.options?.material?.bar?.m3?.clock?.timePixelSize ?? 0
-                            from: 0
-                            to: 64
-                            stepSize: 1
-                            onValueModified: root.setM3Value("material.bar.m3.clock.timePixelSize", value)
-                            StyledToolTip {
-                                text: Translation.tr("Pixel size of the time digits in the M3 bar clock. 0 inherits the global typography scale.")
-                            }
-                        }
-                    }
-
-                    ConfigRow {
-                        uniform: true
-
-                        FontSelector {
-                            id: m3DateFontSelector
-                            setting: "material.bar.m3.clock.dateFontFamily"
-                            label: Translation.tr("Date font")
-                            icon: "font_download"
-                            selectedFont: Config.options?.material?.bar?.m3?.clock?.dateFontFamily ?? ""
-                            onSelectedFontChanged: {
-                                root.setM3Value("material.bar.m3.clock.dateFontFamily", selectedFont)
-                            }
-                            Connections {
-                                target: Config.options?.material?.bar?.m3?.clock ?? null
-                                function onDateFontFamilyChanged() {
-                                    m3DateFontSelector.selectedFont = Config.options.material.bar.m3.clock.dateFontFamily
-                                }
-                            }
-                        }
-
-                        ConfigSpinBox {
-                            setting: "material.bar.m3.clock.datePixelSize"
-                            icon: "calendar_today"
-                            text: Translation.tr("Date size (px)")
-                            description: Translation.tr("0 = inherit global size")
-                            value: Config.options?.material?.bar?.m3?.clock?.datePixelSize ?? 0
-                            from: 0
-                            to: 64
-                            stepSize: 1
-                            onValueModified: root.setM3Value("material.bar.m3.clock.datePixelSize", value)
-                            StyledToolTip {
-                                text: Translation.tr("Pixel size of the date string in the M3 bar clock. 0 inherits the global typography scale.")
-                            }
-                        }
-                    }
-
-                    RippleButton {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 32
-                        buttonRadius: Appearance.rounding.small
-                        colBackground: Appearance.colors.colLayer2
-                        colBackgroundHover: Appearance.colors.colLayer2Hover
-                        enabled: (Config.options?.material?.bar?.m3?.clock?.timeFontFamily ?? "").length > 0
-                            || (Config.options?.material?.bar?.m3?.clock?.timePixelSize ?? 0) > 0
-                            || (Config.options?.material?.bar?.m3?.clock?.dateFontFamily ?? "").length > 0
-                            || (Config.options?.material?.bar?.m3?.clock?.datePixelSize ?? 0) > 0
-                        opacity: enabled ? 1 : 0.5
-                        onClicked: root.setM3Values({
-                            "material.bar.m3.clock.timeFontFamily": "",
-                            "material.bar.m3.clock.timePixelSize": 0,
-                            "material.bar.m3.clock.dateFontFamily": "",
-                            "material.bar.m3.clock.datePixelSize": 0
-                        })
-
-                        contentItem: Item {
-                            implicitWidth: centredRow1.implicitWidth
-                            implicitHeight: centredRow1.implicitHeight
-                            RowLayout {
-                                id: centredRow1
-                                width: Math.min(implicitWidth, parent.width)
-                                anchors.centerIn: parent
-                                spacing: 5
-
-                                MaterialSymbol {
-                                    text: "restart_alt"
-                                    iconSize: 15
-                                    color: Appearance.colors.colOnLayer1
-                                }
-                                StyledText {
-                                    text: Translation.tr("Reset to default")
-                                    font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colOnLayer1
-                                }
-                            }
-                        }
-                    }
-
-                    SettingsNote {
-                        icon: "info"
-                        text: Translation.tr("Override the font and pixel size of the time and date in the M3 bar clock. Leave at 0 / pick the same family as your main font to keep the default look.")
-                    }
-                }
-
-                ContentSubsection {
-                    title: Translation.tr("Surface")
-
-                    ConfigSelectionArray {
-                        setting: "material.bar.m3.cornerStyle"
-                        currentValue: Config.options?.material?.bar?.m3?.cornerStyle ?? 3
-                        onSelected: newValue => root.setM3Value("material.bar.m3.cornerStyle", newValue)
-                        options: [
-                            { displayName: Translation.tr("Hug"), icon: "line_curve", value: 0 },
-                            { displayName: Translation.tr("Float"), icon: "page_header", value: 1 },
-                            { displayName: Translation.tr("Rectangle"), icon: "toolbar", value: 2 },
-                            { displayName: Translation.tr("Material islands"), icon: "category", value: 3 }
-                        ]
-                    }
-
-                    ConfigRow {
-                        uniform: true
-                        ConfigSpinBox {
-                            setting: "material.bar.m3.gapsOut"
-                            icon: "space_dashboard"
-                            text: Translation.tr("Outer gap (px)")
-                            value: Config.options?.material?.bar?.m3?.gapsOut ?? 5
-                            from: 0
-                            to: 24
-                            stepSize: 1
-                            enabled: (Config.options?.material?.bar?.m3?.cornerStyle ?? 3) === 3
-                                || (Config.options?.material?.bar?.m3?.cornerStyle ?? 3) === 1
-                            opacity: enabled ? 1 : 0.5
-                            onValueModified: root.setM3Value("material.bar.m3.gapsOut", value)
-                        }
-                    }
-
-                    SettingsNote {
-                        visible: !((Config.options?.material?.bar?.m3?.cornerStyle ?? 3) === 3
-                            || (Config.options?.material?.bar?.m3?.cornerStyle ?? 3) === 1)
-                        icon: "info"
-                        text: Translation.tr("Outer gap only applies to the Float and Material islands surfaces — the others sit flush against the screen edge.")
-                    }
-                }
-
-                ContentSubsection {
-                    visible: root.m3HasWidget("divisor")
-                    title: Translation.tr("Divider")
-
-                    ConfigSelectionArray {
-                        setting: "material.bar.m3.divider.style"
-                        currentValue: Config.options?.material?.bar?.m3?.divider?.style ?? "rect"
-                        onSelected: newValue => root.setM3Value("material.bar.m3.divider.style", newValue)
-                        options: [
-                            { displayName: Translation.tr("Line"), icon: "remove", value: "rect" },
-                            { displayName: Translation.tr("Dot"), icon: "fiber_manual_record", value: "dot" },
-                            { displayName: Translation.tr("Space"), icon: "space_bar", value: "space" }
-                        ]
-                    }
-
-                    ConfigSpinBox {
-                        setting: "material.bar.m3.divider.spacing"
-                        icon: "width"
-                        text: Translation.tr("Space width (px)")
-                        value: Config.options?.material?.bar?.m3?.divider?.spacing ?? 20
-                        from: 4
-                        to: 100
-                        stepSize: 2
-                        enabled: (Config.options?.material?.bar?.m3?.divider?.style ?? "rect") === "space"
-                        opacity: enabled ? 1 : 0.45
-                        onValueModified: root.setM3Value("material.bar.m3.divider.spacing", value)
-                    }
-
-                }
-
-                ContentSubsection {
-                    visible: root.m3HasWidget("media")
-                    title: Translation.tr("Media")
-
-                    ConfigRow {
-                        uniform: true
-                        SettingsSwitch {
-                            setting: "material.bar.m3.media.alwaysVisible"
-                            buttonIcon: "keep"
-                            text: Translation.tr("Keep media visible")
-                            checked: Config.options?.material?.bar?.m3?.media?.alwaysVisible ?? false
-                            onCheckedChanged: root.setM3Value("material.bar.m3.media.alwaysVisible", checked)
-                        }
-                        SettingsSwitch {
-                            setting: "material.bar.m3.media.onlyTitle"
-                            buttonIcon: "title"
-                            text: Translation.tr("Media title only")
-                            checked: Config.options?.material?.bar?.m3?.media?.onlyTitle ?? false
-                            onCheckedChanged: root.setM3Value("material.bar.m3.media.onlyTitle", checked)
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 8
-
-                        MaterialTextField {
-                            setting: "material.bar.m3.media.preferredPlayer"
-                            Layout.fillWidth: true
-                            placeholderText: Translation.tr("Preferred player — blank for any")
-                            text: Config.options?.material?.bar?.m3?.media?.preferredPlayer ?? ""
-                            onTextChanged: root.setM3Value("material.bar.m3.media.preferredPlayer", text)
-                        }
-                    }
-
-                    ConfigRow {
-                        uniform: true
-                        ConfigSpinBox {
-                            setting: "material.bar.m3.media.minWidth"
-                            icon: "width_normal"
-                            text: Translation.tr("Minimum width (px)")
-                            value: Config.options?.material?.bar?.m3?.media?.minWidth ?? 100
-                            from: 60
-                            to: 360
-                            stepSize: 10
-                            onValueModified: {
-                                if (!root.m3ControlsReady) return
-                                const maximum = Config.options?.material?.bar?.m3?.media?.maxWidth ?? 280
-                                root.setM3Value("material.bar.m3.media.minWidth", Math.min(value, maximum))
-                            }
-                        }
-                        ConfigSpinBox {
-                            setting: "material.bar.m3.media.maxWidth"
-                            icon: "width_full"
-                            text: Translation.tr("Maximum width (px)")
-                            value: Config.options?.material?.bar?.m3?.media?.maxWidth ?? 280
-                            from: 100
-                            to: 640
-                            stepSize: 10
-                            onValueModified: {
-                                if (!root.m3ControlsReady) return
-                                const minimum = Config.options?.material?.bar?.m3?.media?.minWidth ?? 100
-                                root.setM3Value("material.bar.m3.media.maxWidth", Math.max(value, minimum))
-                            }
-                        }
-                    }
-                }
-
-                ContentSubsection {
-                    visible: root.m3HasWidget("resources")
-                    title: Translation.tr("Resources")
-
-                    ConfigSelectionArray {
-                        setting: "material.bar.m3.resources.style"
-                        currentValue: Config.options?.material?.bar?.m3?.resources?.style ?? "filled"
-                        onSelected: newValue => root.setM3Value("material.bar.m3.resources.style", newValue)
-                        options: [
-                            { displayName: Translation.tr("Filled rings"), icon: "donut_large", value: "filled" },
-                            { displayName: Translation.tr("Outline rings"), icon: "radio_button_unchecked", value: "outline" }
-                        ]
-                    }
-
-                    ConfigRow {
-                        uniform: true
-                        SettingsSwitch {
-                            setting: "material.bar.m3.resources.showValue"
-                            buttonIcon: "percent"
-                            text: Translation.tr("Show values")
-                            checked: Config.options?.material?.bar?.m3?.resources?.showValue ?? false
-                            onCheckedChanged: root.setM3Value("material.bar.m3.resources.showValue", checked)
-                        }
-                        SettingsSwitch {
-                            setting: "material.bar.m3.resources.alwaysShowRam"
-                            buttonIcon: "memory"
-                            text: Translation.tr("RAM")
-                            checked: Config.options?.material?.bar?.m3?.resources?.alwaysShowRam ?? true
-                            onCheckedChanged: root.setM3Value("material.bar.m3.resources.alwaysShowRam", checked)
-                        }
-                        SettingsSwitch {
-                            setting: "material.bar.m3.resources.alwaysShowCpu"
-                            buttonIcon: "developer_board"
-                            text: Translation.tr("CPU")
-                            checked: Config.options?.material?.bar?.m3?.resources?.alwaysShowCpu ?? true
-                            onCheckedChanged: root.setM3Value("material.bar.m3.resources.alwaysShowCpu", checked)
-                        }
-                    }
-
-                    ConfigRow {
-                        uniform: true
-                        SettingsSwitch {
-                            setting: "material.bar.m3.resources.alwaysShowCpuTemp"
-                            buttonIcon: "thermostat"
-                            text: Translation.tr("CPU temperature")
-                            checked: Config.options?.material?.bar?.m3?.resources?.alwaysShowCpuTemp ?? false
-                            onCheckedChanged: root.setM3Value("material.bar.m3.resources.alwaysShowCpuTemp", checked)
-                        }
-                        SettingsSwitch {
-                            setting: "material.bar.m3.resources.alwaysShowDisk"
-                            buttonIcon: "hard_drive"
-                            text: Translation.tr("Disk usage")
-                            checked: Config.options?.material?.bar?.m3?.resources?.alwaysShowDisk ?? false
-                            onCheckedChanged: root.setM3Value("material.bar.m3.resources.alwaysShowDisk", checked)
-                        }
-                        SettingsSwitch {
-                            setting: "material.bar.m3.resources.alwaysShowSwap"
-                            buttonIcon: "swap_horiz"
-                            text: Translation.tr("Swap usage")
-                            checked: Config.options?.material?.bar?.m3?.resources?.alwaysShowSwap ?? false
-                            onCheckedChanged: root.setM3Value("material.bar.m3.resources.alwaysShowSwap", checked)
-                        }
-                    }
-
-                    ConfigRow {
-                        uniform: true
-                        ConfigSpinBox {
-                            setting: "material.bar.m3.resources.memoryWarningThreshold"
-                            icon: "memory"
-                            text: Translation.tr("RAM warning (%)")
-                            value: Config.options?.material?.bar?.m3?.resources?.memoryWarningThreshold ?? 95
-                            from: 50
-                            to: 100
-                            stepSize: 5
-                            onValueModified: root.setM3Value("material.bar.m3.resources.memoryWarningThreshold", value)
-                        }
-                        ConfigSpinBox {
-                            setting: "material.bar.m3.resources.cpuWarningThreshold"
-                            icon: "developer_board"
-                            text: Translation.tr("CPU warning (%)")
-                            value: Config.options?.material?.bar?.m3?.resources?.cpuWarningThreshold ?? 90
-                            from: 50
-                            to: 100
-                            stepSize: 5
-                            onValueModified: root.setM3Value("material.bar.m3.resources.cpuWarningThreshold", value)
-                        }
-                        ConfigSpinBox {
-                            setting: "material.bar.m3.resources.swapWarningThreshold"
-                            icon: "swap_horiz"
-                            text: Translation.tr("Swap warning (%)")
-                            value: Config.options?.material?.bar?.m3?.resources?.swapWarningThreshold ?? 85
-                            from: 50
-                            to: 100
-                            stepSize: 5
-                            enabled: Config.options?.material?.bar?.m3?.resources?.alwaysShowSwap ?? false
-                            opacity: enabled ? 1 : 0.5
-                            onValueModified: root.setM3Value("material.bar.m3.resources.swapWarningThreshold", value)
-                        }
-                    }
-                }
-
-                ContentSubsection {
-                    visible: root.m3HasWidget("workspaces")
-                    title: Translation.tr("Workspaces")
-
-                    ConfigRow {
-                        uniform: true
-                        SettingsSwitch {
-                            setting: "material.bar.m3.workspaces.showAppIcons"
-                            buttonIcon: "apps"
-                            text: Translation.tr("Show app icons")
-                            checked: Config.options?.material?.bar?.m3?.workspaces?.showAppIcons ?? true
-                            onCheckedChanged: root.setM3Value("material.bar.m3.workspaces.showAppIcons", checked)
-                        }
-                        SettingsSwitch {
-                            setting: "material.bar.m3.workspaces.alwaysShowNumbers"
-                            buttonIcon: "filter_1"
-                            text: Translation.tr("Always show numbers")
-                            checked: Config.options?.material?.bar?.m3?.workspaces?.alwaysShowNumbers ?? false
-                            onCheckedChanged: root.setM3Value("material.bar.m3.workspaces.alwaysShowNumbers", checked)
-                        }
-                    }
-
-                    SettingsSwitch {
-                        setting: "material.bar.m3.workspaces.monochromeIcons"
-                        Layout.fillWidth: true
-                        enabled: Config.options?.material?.bar?.m3?.workspaces?.showAppIcons ?? true
-                        opacity: enabled ? 1 : 0.45
-                        buttonIcon: "monochrome_photos"
-                        text: Translation.tr("Monochrome icons")
-                        checked: Config.options?.material?.bar?.m3?.workspaces?.monochromeIcons ?? true
-                        onCheckedChanged: root.setM3Value("material.bar.m3.workspaces.monochromeIcons", checked)
-                    }
-
-                    ConfigSelectionArray {
-                        setting: "material.bar.m3.workspaces.indicatorStyle"
-                        currentValue: Config.options?.material?.bar?.m3?.workspaces?.indicatorStyle ?? "dot"
-                        onSelected: newValue => root.setM3Value("material.bar.m3.workspaces.indicatorStyle", newValue)
-                        options: [
-                            { displayName: Translation.tr("Dot indicator"), icon: "fiber_manual_record", value: "dot" },
-                            { displayName: Translation.tr("App icon indicator"), icon: "apps", value: "icon" }
-                        ]
-                    }
-
-                    SettingsSwitch {
-                        setting: "material.bar.m3.workspaces.useNerdFont"
-                        buttonIcon: "font_download"
-                        text: Translation.tr("Use Nerd Font workspace labels")
-                        checked: Config.options?.material?.bar?.m3?.workspaces?.useNerdFont ?? false
-                        onCheckedChanged: root.setM3Value("material.bar.m3.workspaces.useNerdFont", checked)
-                    }
-
-                    MaterialTextField {
-                        setting: "material.bar.m3.workspaces.numberMap"
-                        Layout.fillWidth: true
-                        placeholderText: Translation.tr("Workspace labels, comma separated")
-                        text: (Config.options?.material?.bar?.m3?.workspaces?.numberMap ?? ["1", "2"]).join(", ")
-                        onEditingFinished: {
-                            const labels = text.split(",").map(value => value.trim()).filter(value => value.length > 0)
-                            if (labels.length > 0)
-                                root.setM3Value("material.bar.m3.workspaces.numberMap", labels)
-                        }
-                    }
-                }
-
-                ContentSubsection {
-                    visible: root.m3HasWidget("sysTray")
-                    title: Translation.tr("System tray")
-
-                    SettingsSwitch {
-                        setting: "material.bar.m3.tray.monochromeIcons"
-                        Layout.fillWidth: true
-                        buttonIcon: "colors"
-                        text: Translation.tr("Match M3 colors")
-                        checked: Config.options?.material?.bar?.m3?.tray?.monochromeIcons ?? true
-                        onCheckedChanged: root.setM3Value("material.bar.m3.tray.monochromeIcons", checked)
                         StyledToolTip {
-                            text: Translation.tr("Use the tray's semantic M3 foreground color instead of each app's original icon colors")
-                        }
-                    }
-                }
-
-                ContentSubsection {
-                    visible: root.m3HasWidget("utilButtons")
-                    title: Translation.tr("Utility buttons")
-
-                    ConfigRow {
-                        uniform: true
-                        SettingsSwitch {
-                            setting: "material.bar.m3.utilButtons.showScreenSnip"
-                            buttonIcon: "screenshot_region"
-                            text: Translation.tr("Screen snip")
-                            checked: Config.options?.material?.bar?.m3?.utilButtons?.showScreenSnip ?? true
-                            onCheckedChanged: root.setM3Value("material.bar.m3.utilButtons.showScreenSnip", checked)
-                        }
-                        SettingsSwitch {
-                            setting: "material.bar.m3.utilButtons.showColorPicker"
-                            buttonIcon: "colorize"
-                            text: Translation.tr("Color picker")
-                            checked: Config.options?.material?.bar?.m3?.utilButtons?.showColorPicker ?? false
-                            onCheckedChanged: root.setM3Value("material.bar.m3.utilButtons.showColorPicker", checked)
-                        }
-                        SettingsSwitch {
-                            setting: "material.bar.m3.utilButtons.showScreenRecord"
-                            buttonIcon: "screen_record"
-                            text: Translation.tr("Screen recording")
-                            checked: Config.options?.material?.bar?.m3?.utilButtons?.showScreenRecord ?? false
-                            onCheckedChanged: root.setM3Value("material.bar.m3.utilButtons.showScreenRecord", checked)
+                            text: Translation.tr("Replaces the standard top bar with Ricelin's morphing Pill surface.")
                         }
                     }
 
-                    ConfigRow {
-                        uniform: true
-                        SettingsSwitch {
-                            setting: "material.bar.m3.utilButtons.showMicToggle"
-                            buttonIcon: "mic"
-                            text: Translation.tr("Microphone")
-                            checked: Config.options?.material?.bar?.m3?.utilButtons?.showMicToggle ?? false
-                            onCheckedChanged: root.setM3Value("material.bar.m3.utilButtons.showMicToggle", checked)
-                        }
-                        SettingsSwitch {
-                            setting: "material.bar.m3.utilButtons.showKeyboardToggle"
-                            buttonIcon: "keyboard"
-                            text: Translation.tr("Keyboard layout")
-                            checked: Config.options?.material?.bar?.m3?.utilButtons?.showKeyboardToggle ?? true
-                            onCheckedChanged: root.setM3Value("material.bar.m3.utilButtons.showKeyboardToggle", checked)
-                        }
-                        SettingsSwitch {
-                            setting: "material.bar.m3.utilButtons.showWallpaperToggle"
-                            buttonIcon: "wallpaper"
-                            text: Translation.tr("Wallpaper")
-                            checked: Config.options?.material?.bar?.m3?.utilButtons?.showWallpaperToggle ?? false
-                            onCheckedChanged: root.setM3Value("material.bar.m3.utilButtons.showWallpaperToggle", checked)
+                    SettingsTaskLoader {
+                        requested: root.barAppearance === "pill"
+                        sourceComponent: Component {
+                            PillOptionsEditor {
+                                width: parent?.width ?? implicitWidth
+                            }
                         }
                     }
-
-                    ConfigRow {
-                        uniform: true
-                        SettingsSwitch {
-                            setting: "material.bar.m3.utilButtons.showDarkModeToggle"
-                            buttonIcon: "dark_mode"
-                            text: Translation.tr("Dark mode")
-                            checked: Config.options?.material?.bar?.m3?.utilButtons?.showDarkModeToggle ?? true
-                            onCheckedChanged: root.setM3Value("material.bar.m3.utilButtons.showDarkModeToggle", checked)
-                        }
-                        SettingsSwitch {
-                            setting: "material.bar.m3.utilButtons.showPerformanceProfileToggle"
-                            buttonIcon: "speed"
-                            text: Translation.tr("Performance profile")
-                            checked: Config.options?.material?.bar?.m3?.utilButtons?.showPerformanceProfileToggle ?? false
-                            onCheckedChanged: root.setM3Value("material.bar.m3.utilButtons.showPerformanceProfileToggle", checked)
-                        }
-                    }
-                }
-
-                ContentSubsection {
-                    visible: root.m3HasWidget("docktoPanel")
-                    title: Translation.tr("Dock in bar")
 
                     SettingsNote {
+                        visible: root.barAppearance !== "pill"
                         icon: "info"
-                        text: Translation.tr("Set icon or button size to zero to follow the current bar height automatically.")
-                    }
-
-                    ConfigRow {
-                        uniform: true
-                        ConfigSpinBox {
-                            setting: "material.bar.m3.dockToPanel.iconSize"
-                            icon: "apps"
-                            text: Translation.tr("Icon size (px)")
-                            value: Config.options?.material?.bar?.m3?.dockToPanel?.iconSize ?? 0
-                            from: 0
-                            to: 48
-                            stepSize: 1
-                            onValueModified: root.setM3Value("material.bar.m3.dockToPanel.iconSize", value)
-                        }
-                        ConfigSpinBox {
-                            setting: "material.bar.m3.dockToPanel.buttonSize"
-                            icon: "crop_square"
-                            text: Translation.tr("Button size (px)")
-                            value: Config.options?.material?.bar?.m3?.dockToPanel?.buttonSize ?? 0
-                            from: 0
-                            to: 56
-                            stepSize: 1
-                            onValueModified: root.setM3Value("material.bar.m3.dockToPanel.buttonSize", value)
-                        }
-                        ConfigSpinBox {
-                            setting: "material.bar.m3.dockToPanel.buttonSpacing"
-                            icon: "space_bar"
-                            text: Translation.tr("Button spacing (px)")
-                            value: Config.options?.material?.bar?.m3?.dockToPanel?.buttonSpacing ?? 2
-                            from: 0
-                            to: 16
-                            stepSize: 1
-                            onValueModified: root.setM3Value("material.bar.m3.dockToPanel.buttonSpacing", value)
-                        }
+                        text: Translation.tr("Enable Pill to configure its navigation, scale, surfaces and hover-row modules here.")
                     }
                 }
-            }
-        }
             }
         }
     }
+
 
     LazySection {
         requested: root.isIiActive && root.activeSection === "islands"
@@ -1974,10 +1078,7 @@ ContentPage {
 
                 SettingsNote {
                     visible: root.barAppearance !== "pill" && root.barAppearance !== "islands"
-                        && ((root.barAppearance === "m3"
-                                && !(Config.options?.material?.bar?.m3?.showBackground ?? true))
-                            || (root.barAppearance !== "m3"
-                                && !(Config.options?.material?.bar?.showBackground ?? true)))
+                        && !(Config.options?.material?.bar?.showBackground ?? true)
                         && root.spectrumEnabled
                     icon: "info"
                     text: Translation.tr("The spectrum needs a visible bar surface, so it is hidden while the background is off.")
@@ -2153,7 +1254,7 @@ ContentPage {
             }
 
             ContentSubsection {
-                visible: root.barAppearance !== "m3" && root.barAppearance !== "pill"
+                visible: root.barAppearance !== "pill"
                 title: Translation.tr("Clock")
 
                 ConfigRow {
@@ -2503,9 +1604,8 @@ ContentPage {
                 visible: !root.stockHorizontalLayoutActive
                 materialIcon: "info"
                 text: (Config.options?.material?.bar?.vertical ?? false)
-                        && (Config.options?.material?.bar?.appearanceStyle ?? "classic") !== "m3"
                     ? Translation.tr("The vertical bar has its own fixed adaptive composition. Switch to a horizontal bar to reorder these modules.")
-                    : Translation.tr("This editor belongs to the horizontal Stock, Islands, Scenic and Frame bars. M3 and Pill use their own layout systems.")
+                    : Translation.tr("This editor belongs to the horizontal Stock, Islands, Scenic and Frame bars. Pill uses its own layout system.")
             }
 
             ConfigSpinBox {

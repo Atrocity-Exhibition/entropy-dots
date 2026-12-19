@@ -473,12 +473,17 @@ Singleton {
         id: probeProc
         command: [Directories.inir, "__awww", "probe"]
         stdout: StdioCollector { id: probeOut }
-        onExited: {
-            const found = String(probeOut.text ?? "").split("\n").map(line => line.split("/").pop())
+        stderr: StdioCollector { id: probeErr }
+        onExited: exitCode => {
+            const found = String(probeOut.text ?? "").split("\n").map(line => line.trim().split("/").pop())
             root.clientAvailable = found.includes("awww")
             root.daemonAvailable = found.includes("awww-daemon")
-            if (!root.available)
-                console.warn("[AwwwBackend] awww is not installed: the shell draws the wallpaper itself")
+            if (!root.available) {
+                const err = String(probeErr.text ?? "").trim()
+                console.warn("[AwwwBackend]", exitCode !== 0 && err.length > 0
+                    ? err
+                    : "awww is not installed: the shell draws the wallpaper itself")
+            }
         }
     }
 

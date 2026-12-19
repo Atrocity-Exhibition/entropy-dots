@@ -7,7 +7,6 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
-import qs.modules.iris.widgets
 
 // Duo · Window: the time, and a window on the sky outside, ground at its foot: the sun on its real arc, the weather passing
 // over it, the temperature, at night the moon in tonight's phase. The song never shows here: the Island's own bubble already holds it.

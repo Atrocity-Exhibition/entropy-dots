@@ -6,7 +6,7 @@
 
 ## 1. Key Decisions & Defaults
 
-- **Shell UI (`ii` + `iRiS` Notch)**: Uses the full `modules/ii/` shell (`bar`, `barM3`, `pill`, `verticalBar`, `sidebarLeft`, `sidebarRight`, `controlPanel`, `dashboard`, `dock`, `overview` + **Orbit**) plus `modules/iris/bar/` wired directly under **Bar appearance -> Notch (`iRiS`)**.
+- **Shell UI (`ii` + `iRiS` Notch)**: Uses `modules/ii/` (`bar`, `pill`, `verticalBar`, `sidebarLeft`, `sidebarRight`, `controlPanel`, `dashboard`, `dock`, `overview` + **Orbit**) plus decoupled `modules/iris/bar/` wired directly under **Bar appearance -> Notch (`iRiS`)**.
 - **Typography & Global Style**: Defaults to `globalStyle: "editorial"`, `settingsUi.design: "classic"`, `mainFont: "JetBrainsMono Nerd Font"`, `titleFont: "JetBrainsMono Nerd Font Mono"`, `monospaceFont: "JetBrainsMono Nerd Font"`.
 - **Skew-Only Wallpaper Switcher**: `wallpaperSelector` (`WallpaperCoverflow.qml`) is locked to `WallpaperSkewView` (tilted parallelogram cards) across IPC, Settings, and shell buttons.
 - **Palettes (`ThemePresets.qml` + `defaults/themes.json`)**: All iNiR builtin themes plus all missing Gogh palettes from `defaults/themes.json` (`gruvbox-light`, `tokyo-night-light`, `everforest-dark`, `everforest-light`, `rose-pine-moon`, `rose-pine-dawn`, `one-light`, `solarized-light`, `ayu-dark`, `ayu-mirage`, `oxocarbon-dark`), alongside standalone CLI theming via `entropy-theme`.
@@ -17,7 +17,7 @@
 
 ## 2. Pruned Subsystems
 
-- **Removed shell families**: `modules/waffle/`, `modules/nihil/`, `WaffleConfig`, `IrisConfig` (and iris non-bar family shell entrypoints).
+- **Removed shell families / bars**: `modules/waffle/`, `modules/nihil/`, `modules/ii/barM3/`, `WaffleConfig`, `IrisConfig`, and non-bar `modules/iris/` directories (`background`, `control`, `dock`, `edit`, `lock`, `notificationPopup`, `palette`, `polkit`, `preview`, `prism`, `regionSelector`, `settings`, `sidebar`, `stage`, `wallpaper`, `widgets`).
 - **Removed extras**: `Mascot` (`assets/images/mascot/`, `MascotConfig`, desktop mascot instances), `Hub` (`HubConfig`), `Arrange` (`ArrangeConfig`, rail edit toggle), `japaneseLookup`, `bootGreeting`, `rest` overlay, `shellUpdate` UI/self-updater, and non-skew wallpaper pickers (`grid`, `gallery`, `launcher`).
 - Minimal inert singletons remain in `services/` and `modules/common/` where shared iNiR components query status properties so zero QML bindings break.
 

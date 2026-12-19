@@ -314,7 +314,6 @@ Item { // Bar content region
         if (root.isIslands) return 0.78
         if (root.isFrame) return 0.74
         if (root.isScenic) return 0.82
-        if (root.barAppearance === "m3") return 0.68
         return 0.88
     }
     readonly property real barSpectrumOrganicSensitivity: Math.max(0, Math.min(1,

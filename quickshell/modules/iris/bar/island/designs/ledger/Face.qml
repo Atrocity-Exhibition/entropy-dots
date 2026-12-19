@@ -6,7 +6,6 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
-import qs.modules.iris.widgets
 
 // Ledger · Agenda: the time, then what is next in plain words. The rule between them fills through the last hour before
 // an event and empties as a running one ends. Nothing ahead, the entry is the day.

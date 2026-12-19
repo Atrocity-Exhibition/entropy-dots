@@ -8,7 +8,6 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.iris.components
 import qs.modules.iris.style
-import qs.modules.iris.widgets
 
 // A daybook inside the Island, not a second panel. The host owns scrolling;
 // the board publishes its natural height and keeps each tile in the native kit.

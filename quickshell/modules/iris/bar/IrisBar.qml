@@ -9,21 +9,11 @@ import qs
 import qs.services
 import qs.services.deferred
 import qs.modules.common
-import qs.modules.iris.background
-import qs.modules.iris.control
 import qs.modules.iris.field
 import qs.modules.iris.frame
-import qs.modules.iris.stage
-import qs.modules.iris.lock
-import qs.modules.iris.widgets
-import qs.modules.iris.dock
-import qs.modules.iris.notificationPopup
-import qs.modules.iris.palette
-import qs.modules.iris.wallpaper
 import qs.modules.iris.style
 import qs.modules.iris.components as IrisParts
 import qs.modules.iris.pieces
-import qs.modules.iris.settings
 import qs.modules.iris.state
 
 Scope {
@@ -124,43 +114,9 @@ Scope {
             IrisState.bubbleCardRequest = ""
             IrisState.bubbleCardRequest = "media"
         }
-        /// iRiS themes, each a whole redesign of the family: `list`, `apply:<id>`, `save:<name>` (what you see now
-        /// becomes a theme file), `import:<path>` (a shared `.json`), `export` or `export:<id>` (prints the theme as
-        /// JSON to share) and `folder` (where theme files live, `~/.config/inir/iris/themes`)
+        /// Disabled in bar-only build
         function theme(action: string): string {
-            const verb = String(action).split(":")[0]
-            const arg = String(action).slice(verb.length + 1)
-            switch (verb) {
-            case "list":
-                return IrisThemes.all.map(entry => `${entry.id}\t${entry.name}${entry.id === IrisThemes.activeId ? (IrisThemes.modified ? "  (active, changed)" : "  (active)") : ""}`).join("\n")
-            case "apply": {
-                const found = IrisThemes.find(arg)
-                if (!found) return "Unknown theme: see `inir iris theme list`"
-                IrisThemes.apply(found)
-                return found.name
-            }
-            case "colours": {
-                const found = IrisThemes.find(arg)
-                if (!found) return "Unknown theme: see `inir iris theme list`"
-                IrisThemes.applyColours(found)
-                return found.name
-            }
-            case "save":
-                return IrisThemes.save(arg, "")
-            case "import":
-                if (arg.length === 0) return "import:<path to a theme .json>"
-                IrisThemes.importFile(arg)
-                return "Importing into " + IrisThemes.folder
-            case "export": {
-                const found = arg.length > 0 ? IrisThemes.find(arg)
-                    : { id: IrisThemes.activeId, name: IrisThemes.active?.name ?? "My theme", values: IrisThemes.differences(IrisThemes.current()) }
-                return found ? IrisThemes.exportText(found) : "Unknown theme"
-            }
-            case "folder":
-                return IrisThemes.folder
-            default:
-                return "list | apply:<id> | colours:<id> | save:<name> | import:<path> | export[:<id>] | folder"
-            }
+            return "Theme IPC is disabled in bar-only iRiS build"
         }
         /// Open iRiS Settings on a section: `general`, `appearance`, `motion`, `bar`, `bubbles`, `dock`, `desktop`,
         /// `windows`, `sidebars`, `controlCenter`, `spotlight`, `orbit`, `notifications`, `sound`, `capture`,
@@ -233,17 +189,9 @@ Scope {
             IrisState.dockMenuRequest = { appId: appId, mode: mode }
             return appId
         }
-        // `position` counts the Dock's icons from 1, the separator included: landing before it pins, after it unpins.
-        /// Move a Dock app to a position, counting icons from 1 with the separator between pinned and open apps (e.g.
-        /// `firefox 2`): before the separator pins it, after it lines it up among the open apps
+        /// Disabled in bar-only build
         function dockMove(appId: string, position: int): string {
-            const ids = IrisDockOrder.entries.map(entry => entry.appId)
-            const id = appId.toLowerCase()
-            if (!ids.includes(id)) return "Not in the Dock: " + ids.filter(i => i !== "SEPARATOR").join(", ")
-            const rest = ids.filter(i => i !== id)
-            rest.splice(Math.max(0, Math.min(rest.length, position - 1)), 0, id)
-            if (!IrisDockOrder.drop(id, rest)) return "Stays where it was: a pinned app with no window has no place among the open ones"
-            return rest.join(" ")
+            return "Dock IPC is disabled in bar-only iRiS build"
         }
         /// Carry a Dock app out as a bubble of its own (e.g. `kitty right`): a zone, `x,y` fractions of the output,
         /// or `dock` to send it back
@@ -358,7 +306,8 @@ Scope {
             }
             if (!["on", "off", "toggle", ""].includes(action)) {
                 IrisState.edit = true
-                if (IrisOptions.islandZoned() && IrisOptions.barZones().some(zone => zone.includes(action))) IrisState.editSelection = "bar:" + action
+                const zones = IrisParts.IrisBarZones.barZonesFor(GlobalStates.focusedScreen?.name ?? "")
+                if (zones.some(zone => zone.includes(action))) IrisState.editSelection = "bar:" + action
                 else if (IrisPieces.extraIds.includes(action)) IrisState.editSelection = "extra:" + action
                 else if (IrisPieces.slotIds.includes(action) || IrisPieces.isApp(action)) IrisState.editSelection = action
                 else IrisState.editTarget = action
@@ -519,66 +468,21 @@ Scope {
         /// the surface it sits on (worst case over glass), plus the ones below their target
         function tokens(): string { return JSON.stringify(IrisStyle.audit()) }
         // Every row iRiS Settings declares, as data: where it writes, whether it is offered now, and what it can take.
-        // `<section>@<page>` lists 40 rows at a time (an IPC reply has a size limit); an empty list is the end.
-        /// JSON with every row iRiS Settings declares in a section (`appearance`, `dock`...; empty for all): the
-        /// paths it writes, whether it is shown now, whether the Design owns it, its value and choices.
-        /// `<section>@<page>` lists 40 rows at a time, for sections too long for one reply
+        /// Disabled in bar-only build
         function options(section: string): string {
-            const page = section.includes("@") ? Number(section.split("@")[1]) : -1
-            section = section.split("@")[0]
-            // A widget row's value can be an object graph that never ends; it is named instead.
-            const data = value => { try { return JSON.parse(JSON.stringify(IrisOptions.plain(value)) ?? "null") } catch (error) { return String(value) } }
-            const rows = []
-            for (const spec of IrisOptions.settings) {
-                if (section.length > 0 && spec.section !== section) continue
-                const row = { section: String(spec.section ?? ""), group: String(spec.group ?? ""), part: String(spec.part ?? ""),
-                    label: String(spec.label ?? ""), kind: String(spec.kind ?? ""),
-                    paths: spec.bundle ? Array.from(spec.bundle, path => String(path)) : spec.flags ? [String(spec.flags)] : spec.path ? [String(spec.path)] : [],
-                    via: spec.widget ? "widget" : spec.widgetDesign ? "widgetDesign" : spec.comp ? "niri" : spec.kind === "icon" ? "icon" : spec.set ? "set" : spec.flags ? "flags" : spec.bundle ? "bundle" : "path",
-                    tune: IrisOptions.fineTune(spec), mirror: Boolean(spec.mirror), visibleWhen: String(spec.visibleWhen ?? ""), showIf: Boolean(spec.showIf),
-                    fallback: data(spec.fallback), min: spec.min, max: spec.max, step: spec.step }
-                try {
-                    row.shown = IrisOptions.shown(spec)
-                    row.owned = (spec.bundle ?? (spec.path ? [String(spec.path)] : [])).some(path => IrisDesign.owns(String(path)))
-                    row.current = data(IrisOptions.currentValue(spec))
-                    row.choices = IrisOptions.choicesOf(spec).map(choice => choice.values ? { value: data(choice.value), values: data(choice.values) } : data(choice.value))
-                } catch (error) {
-                    row.error = String(error)
-                }
-                rows.push(row)
-            }
-            return JSON.stringify(page < 0 ? rows : rows.slice(page * 40, page * 40 + 40))
+            return "[]"
         }
-        // Applies a value in memory only, as a Settings slider does while it is dragged; nothing is written to disk.
-        // Returns the value it replaced, as JSON, so the caller can put it back.
-        /// Apply a value in memory only, the way a Settings slider does while it is dragged; nothing is saved.
-        /// Returns the value it replaced, as JSON, to put it back
+        /// Disabled in bar-only build
         function preview(path: string, value: string): string {
-            const was = JSON.stringify(IrisOptions.plain(Config.getNestedValue(path, null)))
-            let parsed = value
-            try { parsed = JSON.parse(value) } catch (error) {}
-            Config.previewNestedValue(path, parsed)
-            return was
+            return "Preview IPC is disabled in bar-only iRiS build"
         }
-        // The active Design's control parts in every state, saved as one image (an absolute .png path).
-        /// Draw every control the active Design skins, in each state a person reaches (rest, pointer, press,
-        /// keyboard, inactive), and save it as one image at an absolute `.png` path
+        /// Disabled in bar-only build
         function proof(path: string): string {
-            if (!path.startsWith("/") || !path.endsWith(".png")) return "needs an absolute .png path"
-            proofLoader.target = path
-            proofLoader.active = true
-            return "rendering " + path
+            return "Proof IPC is disabled in bar-only iRiS build"
         }
-        /// The colour theme the shell and your apps wear: an id such as `catppuccin-mocha` or `iris-ink`, `auto` to
-        /// follow the wallpaper, `list` for the ones iRiS shows, or `current` for the one in use
+        /// Disabled in bar-only build
         function palette(id: string): string {
-            const known = IrisOptions.colourThemeIds
-            if (id === "list") return JSON.stringify(known)
-            if (id === "current") return String(ThemeService.currentTheme)
-            if (!known.includes(id) && !ThemePresets.presets.some(preset => preset.id === id))
-                return "Unknown colour theme. `list` names the ones iRiS shows; `auto` follows the wallpaper"
-            ThemeService.setTheme(id)
-            return String(ThemeService.currentTheme)
+            return "Palette IPC is disabled in bar-only iRiS build"
         }
         /// Set the iRiS appearance preset: `iris`, `soft`, `round`, `crisp`, `angular` or `contrast`
         function preset(name: string): string {
@@ -596,100 +500,13 @@ Scope {
             const chosen = IrisPieces.chosenGlyph(piece)
             return chosen.length > 0 ? chosen : "default (" + IrisPieces.defaultGlyph(piece) + ")"
         }
-        /// Arrange the Control Center in place (drag controls, resize them from a corner, add or take them out):
-        /// `edit`, `done`, `toggle`, `undo`, `tab:<controls|layouts|panel>` to open the side library on that page,
-        /// `expand:<display|system|devices|network|bluetooth|none>` to open the Control Center with that expansion
-        /// unfolded, or a layout (`iris`, `discs`, `compact`, `glance`, `studio`, `everything`)
+        /// Disabled in bar-only build
         function control(action: string): string {
-            if (IrisControlOptions.presets.some(preset => preset.id === action)) {
-                IrisControlOptions.applyPreset(action)
-                return action
-            }
-            if (action === "undo") return IrisControlOptions.undo() ? "undone" : "nothing to undo"
-            if (action.startsWith("expand:")) {
-                const list = action.slice(7)
-                if (!["display", "system", "devices", "network", "bluetooth", "none"].includes(list))
-                    return "Unknown expansion. One of: display, system, devices, network, bluetooth, none"
-                if (!GlobalStates.controlPanelOpen) {
-                    IrisState.morphOwner = ""
-                    GlobalStates.controlPanelOpen = true
-                }
-                IrisState.controlPickerRequest = ""
-                IrisState.controlPickerRequest = list
-                return list
-            }
-            const tab = action.startsWith("tab:") ? action.slice(4) : ""
-            if (tab.length > 0 && !["controls", "layouts", "panel"].includes(tab))
-                return "Unknown tab. One of: controls, layouts, panel"
-            const wanted = tab.length > 0 || action === "edit" || action === "on" ? true
-                : action === "off" || action === "done" ? false : !IrisState.controlEdit
-            if (!wanted) {
-                IrisState.controlEdit = false
-                return "closed"
-            }
-            if (!GlobalStates.controlPanelOpen) {
-                IrisState.morphOwner = ""
-                GlobalStates.controlPanelOpen = true
-            }
-            IrisState.controlEdit = true
-            if (tab.length > 0) IrisState.controlTab = tab
-            return tab.length > 0 ? tab : "arranging"
+            return "Control IPC is disabled in bar-only iRiS build"
         }
-        /// Rehearse the lock screen (the real surface, editable, with nothing to unlock): `edit`, `done`, `toggle`,
-        /// `page:<name>` to open the inspector on a page (`layouts`, `scene`, `type`, `clock`, `widgets`…),
-        /// `widget:<key>` to put a desktop widget on the lock or take it off (`clock`, `weather`, `monthCalendar`…),
-        /// `select:<key>` to select one on the lock and open its controls in the inspector (`select:<key>/look` for
-        /// shape, material and opacity; `/arrange`, `/widget`), `select:<block>` to take a block (`clock`, `glance`,
-        /// `media`, `activity`, `session`, `status`), `peek` and `unpeek` to see the lock without the handles, or a
-        /// layout (`iris`, `centered`, `corner`, `minimal`)
+        /// Disabled in bar-only build
         function lock(action: string): string {
-            if (IrisLockOptions.presetOf(action)) {
-                IrisLockOptions.applyPreset(action)
-                return action
-            }
-            if (action.startsWith("widget:")) {
-                const key = action.slice(7)
-                if (!IrisFaceData.galleryEntries.some(entry => entry.key === key))
-                    return "Unknown widget. One of: " + IrisFaceData.galleryEntries.map(entry => entry.key).join(", ")
-                const screen = GlobalStates.focusedScreen?.name ?? ""
-                IrisLockOptions.toggleWidget(screen, key)
-                return IrisLockOptions.widgetShown(screen, key) ? key + " on the lock" : key + " off the lock"
-            }
-            if (action === "peek" || action === "unpeek") {
-                IrisState.lockPeek = action === "peek"
-                return action === "peek" ? "without handles" : "with handles"
-            }
-            if (action.startsWith("select:") && IrisLockOptions.blockIds.includes(action.slice(7))) {
-                const block = action.slice(7)
-                IrisState.lockPage = IrisLockOptions.groupOf(block)
-                IrisState.lockSelection = block
-                IrisState.lockEdit = true
-                return block + " selected"
-            }
-            if (action.startsWith("select:")) {
-                const [key, tab] = action.slice(7).split("/")
-                const screen = GlobalStates.focusedScreen?.name ?? ""
-                if (!IrisLockOptions.widgetShown(screen, key)) return key + " is not on the lock; add it with widget:" + key
-                if (tab && !["widget", "look", "arrange"].includes(tab)) return "Unknown tab. One of: widget, look, arrange"
-                IrisState.lockPage = IrisLockOptions.groupOf("widget:" + key)
-                IrisState.lockSelection = "widget:" + key
-                IrisState.lockWidgetTab = ""
-                IrisState.lockWidgetTab = tab ?? ""
-                IrisState.lockEdit = true
-                return key + " selected" + (tab ? " on " + tab : "")
-            }
-            if (action.startsWith("page:")) {
-                const page = IrisLockOptions.groups.find(group => group.toLowerCase() === action.slice(5).toLowerCase())
-                if (!page) return "Unknown page. One of: " + IrisLockOptions.groups.join(", ")
-                IrisState.lockPage = page
-                IrisState.lockEdit = true
-                return page
-            }
-            const wanted = action === "edit" || action === "on" ? true
-                : action === "off" || action === "done" ? false : !IrisState.lockEdit
-            IrisState.lockEdit = wanted
-            if (!wanted) IrisState.lockPeek = false
-            return wanted ? "editing" : "closed"
+            return "Lock IPC is disabled in bar-only iRiS build"
         }
         /// Set the utility satellite: `tray`, `tools`, `sound`, `mic` or `none`
         function utility(name: string): string {
@@ -748,10 +565,9 @@ Scope {
             AnimeWatch.choose(AnimeWatch.pickValue(found))
             return AnimeWatch.pickLabel(found)
         }
-        /// Run a desktop menu entry on the focused output as a click would: `wallpaper`, `wallpaperNext` (the round
-        /// button on the wallpaper) or an action id such as `nextWallpaper`, `terminal`, `screenshot`
+        /// Disabled in bar-only build
         function desktopAction(id: string): string {
-            return IrisDesktopActions.run(id, NiriService.currentOutput || (Quickshell.screens[0]?.name ?? ""))
+            return "Desktop action IPC is disabled in bar-only iRiS build"
         }
         /// Open the desktop menu on the focused output at that point, in pixels; no point opens it in the middle
         function desktopMenu(x: string, y: string): string {
@@ -851,20 +667,6 @@ Scope {
         return matched.length === 0 || list.includes(screen?.name ?? "")
     }
 
-    LazyLoader {
-        id: proofLoader
-        property string target: ""
-        active: false
-        IrisParts.IrisDesignProof {
-            target: proofLoader.target
-            onDone: result => {
-                console.info("[iris] proof: " + result)
-                proofClose.start()
-            }
-        }
-    }
-    Timer { id: proofClose; interval: 0; onTriggered: proofLoader.active = false }
-
     Variants {
         model: Quickshell.screens
 
@@ -901,23 +703,6 @@ Scope {
                 edgeWave: framePulse.amplitudes
                 waveClock: framePulse.phase
                 smoothing: chassisField.smoothing
-            }
-            // Arranging the desktop on this output: the shelf and the widget's controls in a window of their own above
-            // the chassis, which recedes into the card meanwhile. Kept until the shelf has played its exit. Named by
-            // file, never inline, so its forty-odd files compile when arranging first starts rather than with the bar;
-            // compiled off the GUI thread and built across frames, so the chassis and the desktop keep drawing (built
-            // in one go, the first entry held every window 250 ms and the card jumped). The zoom starts once it is in.
-            Loader {
-                id: editDeskLoader
-                asynchronous: true
-                property bool lingering: false
-                active: GlobalStates.widgetEditMode || editDeskLoader.lingering
-                onActiveChanged: if (GlobalStates.widgetEditMode) editDeskLoader.lingering = true
-                Component.onCompleted: editDeskLoader.setSource(Qt.resolvedUrl("../edit/IrisEditDesk.qml"), { screen: windowLoader.modelData })
-                Connections {
-                    target: editDeskLoader.item
-                    function onGone() { editDeskLoader.lingering = false }
-                }
             }
             PanelWindow {
                 id: barWindow
@@ -973,14 +758,8 @@ Scope {
                     && !(chassisField.backdropSource?.ready ?? true)
                 onGlassMakingChanged: DesktopEditStage.setPreparing(barWindow.glassKey, barWindow.glassMaking)
                 Timer { running: barWindow.glassMaking; interval: 600; onTriggered: DesktopEditStage.setPreparing(barWindow.glassKey, false) }
-                readonly property bool presenting: barWindow.pinned || stage.cardPresent
-                    || (controlCentreLoader.item?.present ?? false) || barWindow.editHere
-                    || (dockLoader.item?.overFullscreen ?? false) || (dockLoader.item?.menuOpen ?? false)
-                    || (spotlightLoader.item?.present ?? false) || (galleryLoader.item?.present ?? false)
-                    || (orbitLoader.item?.present ?? false)
-                readonly property bool takesKeys: barWindow.pinned || stage.cardOpen || (controlCentreLoader.item?.morphOpen ?? false)
-                    || (dockLoader.item?.menuOpen ?? false) || (spotlightLoader.item?.here && GlobalStates.searchOpen)
-                    || (galleryLoader.item?.morphOpen ?? false) || (orbitLoader.item?.wanted ?? false)
+                readonly property bool presenting: barWindow.pinned || barWindow.editHere
+                readonly property bool takesKeys: barWindow.pinned
                     // Editing the bar is modal: the focused screen's chassis holds the keys, so Escape folds and leaves it.
                     || (barWindow.editHere && (GlobalStates.focusedScreen?.name ?? "") === (barWindow.screen?.name ?? ""))
                 readonly property bool fullscreenHere: GameMode.hasFullscreenOnOutput(barWindow.screen?.name ?? "")
@@ -994,7 +773,7 @@ Scope {
                 // fullscreen window: Top is hidden there, and the overview over it comes and goes with a key.
                 readonly property bool liveCalm: !barWindow.presenting && !barWindow.expanded && !barWindow.overlaid
                     && !barWindow.canvasSuppressed && !barWindow.fullscreenHere && !IrisStyle.arriving
-                    && !(islandLoader.item?.morphing ?? false) && (banners.fieldShapes ?? []).length === 0
+                    && !(islandLoader.item?.morphing ?? false)
                 readonly property int liveLayer: WlrLayer.Top
                 readonly property int liveEpoch: IrisState.chassisEpoch
                 readonly property bool overlaid: ((islandLoader.item?.fullscreenCovered ?? false) && !barWindow.canvasSuppressed)
@@ -1020,8 +799,8 @@ Scope {
                 property bool islandEdgeIntent: false
                 readonly property bool islandWants: barWindow.expanded || barWindow.pinned || barWindow.editHere || GlobalStates.widgetEditMode
                     || (islandLoader.item?.feedback ?? false) || (islandLoader.item?.eventShown ?? false)
-                    || (islandLoader.item?.morphing ?? false) || stage.cardPresent
-                    || (controlCentreLoader.item?.present ?? false) || (islandLoader.item?.trayMenus ?? 0) > 0
+                    || (islandLoader.item?.morphing ?? false)
+                    || (islandLoader.item?.trayMenus ?? 0) > 0
                 readonly property bool islandRevealed: !barWindow.islandAutoHide
                     || barWindow.islandWorkspaceEmpty || barWindow.islandEdgeIntent || barWindow.islandWants
                 // Off the edge the chassis is gone, but its fuse still reaches back onto
@@ -1051,26 +830,9 @@ Scope {
                 Timer { id: islandHideDelay; interval: 420
                     onTriggered: if (!barWindow.pointerNearIsland) barWindow.islandEdgeIntent = false }
                 mask: barWindow.canvasSuppressed || barWindow.carded ? emptyRegion
-                    : barWindow.pinned || stage.cardArmed || (controlCentreLoader.item?.armed ?? false)
-                        || (dockLoader.item?.menuOpen ?? false) || (spotlightLoader.item?.armed ?? false)
-                        || (galleryLoader.item?.armed ?? false) || (orbitLoader.item?.armed ?? false)
-                        || (islandLoader.item?.morphing ?? false)
+                    : barWindow.pinned || (islandLoader.item?.morphing ?? false)
                         ? null : chassisRegion
                 Region { id: emptyRegion }
-                component PieceRegion: Region {
-                    required property int index
-                    readonly property var rect: stage.hitRects[index] ?? null
-                    x: rect ? rect.x : 0
-                    y: rect ? rect.y : 0
-                    width: rect ? rect.width : 0
-                    height: rect ? rect.height : 0
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    enabled: dockLoader.item?.menuOpen ?? false
-                    acceptedButtons: Qt.AllButtons
-                    onPressed: dockLoader.item.closeMenu()
-                }
                 MouseArea {
                     anchors.fill: parent
                     enabled: barWindow.pinned
@@ -1108,73 +870,6 @@ Scope {
                     }
                     Region { item: islandEdgeStrip.armed ? islandEdgeStrip : null }
                     Region { item: islandReach.armed ? islandReach : null }
-                    Region { item: dockLoader.item && !dockLoader.item.inputOff ? dockLoader.item.hitItem : null }
-                    Region {
-                        readonly property var rect: editLoader.item?.hitRect ?? null
-                        x: rect?.x ?? 0
-                        y: rect?.y ?? 0
-                        width: rect?.width ?? 0
-                        height: rect?.height ?? 0
-                    }
-                    Region {
-                        readonly property var rect: editLoader.item?.sheetRect ?? null
-                        x: rect?.x ?? 0
-                        y: rect?.y ?? 0
-                        width: rect?.width ?? 0
-                        height: rect?.height ?? 0
-                    }
-                    Region {
-                        readonly property var rect: editLoader.item?.inspectorRect ?? null
-                        x: rect?.x ?? 0
-                        y: rect?.y ?? 0
-                        width: rect?.width ?? 0
-                        height: rect?.height ?? 0
-                    }
-                    Region {
-                        readonly property var rect: editLoader.item?.knobRect ?? null
-                        x: rect?.x ?? 0
-                        y: rect?.y ?? 0
-                        width: rect?.width ?? 0
-                        height: rect?.height ?? 0
-                    }
-                    Region {
-                        readonly property var panel: (controlCentreLoader.item?.present ?? false)
-                            ? controlCentreLoader.item.body : null
-                        x: panel ? controlCentreLoader.x + panel.x : 0
-                        y: panel ? controlCentreLoader.y + panel.y : 0
-                        width: panel ? panel.width : 0
-                        height: panel ? panel.height : 0
-                    }
-                    Region {
-                        x: banners.hitRect?.x ?? 0
-                        y: banners.hitRect?.y ?? 0
-                        width: banners.hitRect?.width ?? 0
-                        height: banners.hitRect?.height ?? 0
-                    }
-                    PieceRegion { index: 0 }
-                    PieceRegion { index: 1 }
-                    PieceRegion { index: 2 }
-                    PieceRegion { index: 3 }
-                    PieceRegion { index: 4 }
-                    PieceRegion { index: 5 }
-                    PieceRegion { index: 6 }
-                    PieceRegion { index: 7 }
-                    PieceRegion { index: 8 }
-                    PieceRegion { index: 9 }
-                    PieceRegion { index: 10 }
-                    PieceRegion { index: 11 }
-                    PieceRegion { index: 12 }
-                    PieceRegion { index: 13 }
-                    PieceRegion { index: 14 }
-                    PieceRegion { index: 15 }
-                    PieceRegion { index: 16 }
-                    PieceRegion { index: 17 }
-                    PieceRegion { index: 18 }
-                    PieceRegion { index: 19 }
-                    PieceRegion { index: 20 }
-                    PieceRegion { index: 21 }
-                    PieceRegion { index: 22 }
-                    PieceRegion { index: 23 }
                 }
                 // Arriving, the chassis is scaled; the compositor's region follows geometry, not
                 // transforms, so it waits for the arrival instead of blurring beside the bodies.
@@ -1313,13 +1008,10 @@ Scope {
                     sequence: "Escape"
                     enabled: barWindow.takesKeys || barWindow.expanded || barWindow.editHere
                     onActivated: {
-                        const front = [orbitLoader.item, spotlightLoader.item, galleryLoader.item,
-                            controlCentreLoader.externalOpen ? controlCentreLoader.item : null, stage, dockLoader.item]
-                        if (front.some(surface => surface?.escapeKey?.() ?? false)) return
                         if (barWindow.editHere) {
                             if (islandLoader.item?.cancelBarDrag() ?? false) return
                             if (IrisState.bubbleDrag) { IrisState.bubbleDrag = null; return }
-                            if (!(editLoader.item?.fold() ?? false)) IrisState.edit = false
+                            IrisState.edit = false
                         }
                         else if (barWindow.expanded) islandLoader.item.expanded = false
                     }
@@ -1330,14 +1022,7 @@ Scope {
                 // the shape the chassis had on the previous frame. Measured at 3 ms
                 // per open/close for the whole chain — cheaper than one frame of lag.
                 readonly property var fieldShapes: {
-                    const dockBody = dockLoader.item?.bodyShape ?? null
-                    const hung = (controlCentreLoader.item?.fieldShapes ?? [])
-                        .concat(stage.fieldShapes)
-                        .concat(editLoader.item?.fieldShapes ?? [])
-                        .concat(Array.isArray(dockBody) ? dockBody : [])
-                        .concat(banners.fieldShapes)
-                        .concat(IrisFrame.placeShapesOn(barWindow.screen?.name ?? ""))
-                        // One source that fails gives a hole, never the whole field: its own error is already in the log.
+                    const hung = IrisFrame.placeShapesOn(barWindow.screen?.name ?? "")
                         .filter(shape => shape)
                     const bodies = hung.filter(shape => shape.joins === "island")
                     const island = barWindow.islandTucked ? [] : (islandLoader.item?.fieldShapes ?? []).map(shape => {
@@ -1433,9 +1118,8 @@ Scope {
                     sourceComponent: IrisIsland {
                         id: island
                         targetScreen: barWindow.screen
-                        feedbackCard: stage.cardRest
+                        feedbackCard: null
                         editingBar: barWindow.editHere
-                        onPieceActivated: (slot, kind, rect) => stage.activate(slot, kind, rect)
                         pointerHeld: islandInput.holding
                         availableWidth: (windowLoader.loadedVertical ? barWindow.height : barWindow.width) - (IrisFrame.band + root.outerMargin) * 2
                         availableAcross: barWindow.width - 2 * (IrisFrame.band + root.outerMargin) - root.barHeight - Math.round(24 * IrisStyle.density)
@@ -1475,147 +1159,6 @@ Scope {
                     }
                 }
 
-                // Above the banners and the Dock, under the Island it grows out of.
-                Loader {
-                    id: spotlightLoader
-                    z: 2.5
-                    anchors.fill: parent
-                    anchors.margins: IrisFrame.band
-                    active: Config.ready && GlobalStates.deferredPanelsReady
-                        && (Config.options?.enabledPanels ?? []).includes("irisPalette")
-                        && (Config.options?.iris?.modules?.palette ?? true)
-                    asynchronous: true
-                    sourceComponent: IrisPalette { screen: barWindow.screen }
-                }
-
-                // Its body stays, so it grows from where the Island rests; its layout is built on open (KeepWarm).
-                Loader {
-                    id: galleryLoader
-                    z: 2.5
-                    anchors.fill: parent
-                    anchors.margins: IrisFrame.band
-                    active: Config.ready && GlobalStates.deferredPanelsReady
-                    asynchronous: true
-                    sourceComponent: IrisWallpaperPicker { screen: barWindow.screen }
-                }
-
-                // A Place like Spotlight: its host stays, so it grows from where the Island rests; its stage is built on open.
-                Loader {
-                    id: orbitLoader
-                    z: 2.5
-                    anchors.fill: parent
-                    anchors.margins: IrisFrame.band
-                    active: Config.ready && GlobalStates.deferredPanelsReady && (Config.options?.iris?.orbit?.enable ?? false)
-                    asynchronous: true
-                    // By file: Orbit is off by default and its types compile only for who turns it on.
-                    Component.onCompleted: orbitLoader.setSource(Qt.resolvedUrl("../orbit/IrisOrbit.qml"), { screen: barWindow.screen })
-                }
-
-                IrisBanners {
-                    id: banners
-                    z: 2
-                    anchors.fill: parent
-                    screenData: barWindow.screen
-                    islandShapes: islandLoader.item?.fieldShapes ?? []
-                    dockShapes: dockLoader.item?.bodyShape ?? []
-                }
-
-                Loader {
-                    id: dockLoader
-                    z: 2
-                    anchors.fill: parent
-                    active: (Config.options?.iris?.dock?.enable ?? true) && GlobalStates.deferredPanelsReady
-                    asynchronous: true
-                    sourceComponent: IrisDock {
-                        screen: barWindow.screen
-                        onPieceActivated: (slot, kind, rect) => stage.activate(slot, kind, rect)
-                        onPieceMenuRequested: (slot, kind, rect, menu) => {
-                            menu.model = stage.pieceMenu(slot, kind, rect)
-                            menu.requestOpen()
-                        }
-                    }
-                }
-
-                IrisStage {
-                    id: stage
-                    z: 2
-                    anchors.fill: parent
-                    modelData: barWindow.screen
-                    zonedBar: islandLoader.item?.zoned ?? false
-                    barTarget: (x, y) => islandLoader.item?.barTarget(x, y) ?? null
-                    editOccluders: barWindow.editHere && editLoader.item
-                        ? [editLoader.item.hitRect, editLoader.item.sheetRect, editLoader.item.inspectorRect] : []
-                    suppressed: barWindow.canvasSuppressed
-                    pointerIn: stage.autoHide && canvasHover.hovered
-                    pointerAt: stage.autoHide ? canvasHover.point.position : Qt.point(-1, -1)
-                }
-
-                Loader {
-                    id: editLoader
-                    z: 4
-                    anchors.fill: parent
-                    // Kept until its recede has played out, set imperatively (read back into `active` it is a
-                    // binding loop). A grace flag set from irisEditChanged lost the race with `active`, so
-                    // Done unloaded the bar inside its own click and the next click went nowhere.
-                    property bool lingering: false
-                    onLoaded: editLoader.lingering = true
-                    Connections {
-                        target: editLoader.item
-                        function onShownChanged(): void {
-                            if (editLoader.item.shown) editLoader.lingering = true
-                            else editRelease.restart()
-                        }
-                    }
-                    Timer { id: editRelease; interval: 0; onTriggered: editLoader.lingering = editLoader.item?.shown ?? false }
-                    active: barWindow.editHere || editLoader.lingering
-                    // By file: the edit bar's types compile when arranging first starts, not with the bar.
-                    Component.onCompleted: editLoader.setSource(Qt.resolvedUrl("../edit/IrisEditBar.qml"), { screenData: barWindow.screen })
-                    Binding {
-                        target: editLoader.item
-                        when: editLoader.item !== null
-                        property: "arrangingBar"
-                        value: islandLoader.item?.barDragActive ?? false
-                    }
-                    Binding {
-                        target: editLoader.item
-                        when: editLoader.item !== null
-                        property: "barHover"
-                        value: islandLoader.item?.barHover ?? ""
-                    }
-                    Binding {
-                        target: editLoader.item
-                        when: editLoader.item !== null
-                        property: "shapes"
-                        value: barWindow.fieldShapes.concat(stage.pieceShapes, islandLoader.item?.carriedShapes ?? [], dockLoader.item?.editShapes ?? [])
-                    }
-                }
-
-                Loader {
-                    id: controlCentreLoader
-                    z: 1
-                    anchors.fill: parent
-                    readonly property bool panelMode: IrisDesign.has("controlCenter") || String(Config.options?.iris?.controlCenter?.opens ?? "island") !== "island"
-                    readonly property bool externalOpen: GlobalStates.controlPanelOpen
-                        && (controlCentreLoader.panelMode || IrisState.morphOwner === "stage")
-                    readonly property bool wanted: controlCentreLoader.externalOpen || stage.controlIntent
-                    // Keep built only while open or recently closed so idle RAM does not hold thousands of hidden items.
-                    property bool warm: false
-                    Timer { id: controlWarmth; interval: 12000; onTriggered: controlCentreLoader.warm = false }
-                    onWantedChanged: {
-                        if (controlCentreLoader.wanted) {
-                            controlCentreLoader.warm = true
-                            controlWarmth.stop()
-                        } else {
-                            controlWarmth.restart()
-                        }
-                    }
-                    Component.onCompleted: {
-                        controlCentreLoader.setSource(Qt.resolvedUrl("../control/IrisControlCenter.qml"), { screenData: barWindow.screen })
-                        if (controlCentreLoader.wanted) controlCentreLoader.warm = true
-                    }
-                    active: (Config.options?.iris?.modules?.controlCenter ?? true) && (controlCentreLoader.wanted || controlCentreLoader.warm)
-                    asynchronous: true
-                }
             }
             }
         }

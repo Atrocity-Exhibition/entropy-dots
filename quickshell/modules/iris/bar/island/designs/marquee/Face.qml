@@ -6,7 +6,6 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
-import qs.modules.iris.widgets
 
 // Marquee · Bulletin: beside the time, one fact of your day at a time: the next event, the weather, the sun, the date. A
 // new one rolls in when the minute turns; nothing moves between, and the width holds so the Island stays still. Which

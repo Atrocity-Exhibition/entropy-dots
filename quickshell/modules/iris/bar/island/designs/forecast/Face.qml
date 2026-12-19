@@ -6,7 +6,6 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
-import qs.modules.iris.widgets
 
 // Forecast · Hours: the time, then the next hours as the weather app's strip: now first, each hour its sky in colour
 // and its temperature. It moves on once an hour, never each minute. Without weather the entry is the day. Short of room

@@ -6,7 +6,6 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.components
-import qs.modules.iris.widgets
 
 // Dial · Watch: a watch with real hands, the minute in the accent, stepping when it turns; the day beside it. The marks
 // and what sits beside the dial are the person's (iris.bar.faces.dial).

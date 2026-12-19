@@ -7,10 +7,10 @@ import qs.services
 /**
  * The bar's module catalogue and every move of a module, for both layouts.
  *
- * Classic, islands, scenic and frame bars keep five zones in material.bar.layout.<zone>;
- * the M3 bar keeps three in material.bar.m3.layouts.<zone>Layout. One owner reads them, names
- * the modules and writes the moves, so the Settings editor and the in-place edit marks cannot
- * drift apart. Writes go through Config.setNestedValues per leaf (never a whole JsonObject).
+ * Classic, islands, scenic and frame bars keep five zones in material.bar.layout.<zone>.
+ * One owner reads them, names the modules and writes the moves, so the Settings editor and
+ * the in-place edit marks cannot drift apart. Writes go through Config.setNestedValues per leaf
+ * (never a whole JsonObject).
  *
  * Index contract: move() and add() take the insert slot in the list as it is BEFORE the move,
  * so a caret drawn between two modules maps straight onto it.
@@ -18,8 +18,8 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property string variant: (Config.options?.material?.bar?.appearanceStyle ?? "classic") === "m3" ? "m3" : "classic"
-    readonly property bool isM3: root.variant === "m3"
+    readonly property string variant: "classic"
+    readonly property bool isM3: false
     // Room an empty module keeps on the bar in edit mode, so it can still be carried.
     readonly property real standInWidth: 80
 
@@ -78,54 +78,13 @@ Singleton {
             .filter(id => id !== "taskbar")
     }
 
-    // ─── M3 (three zones) ───────────────────────────────────────────────
-    readonly property var m3Zones: ["left", "middle", "right"]
-    readonly property var m3Multiple: ["visualizer", "divisor"]
-    readonly property var m3Widgets: [
-        { id: "leftSidebarButton", name: Translation.tr("Left Sidebar Button"), icon: "left_panel_open",
-            description: Translation.tr("Click: Left Sidebar") },
-        { id: "rightSidebarButton", name: Translation.tr("Right Sidebar Button"), icon: "right_panel_open",
-            description: Translation.tr("Click: Right Sidebar") },
-        { id: "workspaces", name: Translation.tr("Workspaces"), icon: "steppers" },
-        { id: "weatherBar", name: Translation.tr("Weather"), icon: "flare" },
-        { id: "media", name: Translation.tr("Media"), icon: "music_note" },
-        { id: "resources", name: Translation.tr("Resources"), icon: "monitoring" },
-        { id: "systemIcons", name: Translation.tr("System Icons"), icon: "info" },
-        { id: "networkSpeed", name: Translation.tr("Network Speed"), icon: "network_check" },
-        { id: "clockWidget", name: Translation.tr("Clock"), icon: "schedule" },
-        { id: "utilButtons", name: Translation.tr("Utility Buttons"), icon: "toggle_on" },
-        { id: "sysTray", name: Translation.tr("Tray"), icon: "inbox" },
-        { id: "batteryIndicator", name: Translation.tr("Battery"), icon: "battery_android_frame_full" },
-        { id: "activeWindow", name: Translation.tr("Active Window"), icon: "subtitles" },
-        { id: "powerButton", name: Translation.tr("Power Button"), icon: "power_settings_new" },
-        { id: "updatesCount", name: Translation.tr("Updates"), icon: "deployed_code_update" },
-        { id: "docktoPanel", name: Translation.tr("Dock to Panel"), icon: "apps" },
-        { id: "visualizer", name: Translation.tr("Visualizer"), icon: "graphic_eq" },
-        { id: "hyprlandXkbIndicator", name: Translation.tr("Keyboard Layout"), icon: "keyboard" },
-        { id: "divisor", name: Translation.tr("Divider"), icon: "horizontal_distribute" },
-        { id: "notificationUnreadCount", name: Translation.tr("Unread Notifications"), icon: "notifications",
-            description: Translation.tr("Click: Right Sidebar") }
-    ]
-    function m3Ids(zone) {
-        return Array.from(Config.options?.material?.bar?.m3?.layouts?.[zone + "Layout"] ?? [])
-    }
-    function m3ZoneLabel(z) {
-        return ({ left: Translation.tr("Left"), middle: Translation.tr("Center"), right: Translation.tr("Right") })[z] || z
-    }
-
-    // ─── Reading, both variants ─────────────────────────────────────────
-    // Every function takes an optional variant ("classic" | "m3"); without it the bar in use answers.
-    function _m3(variant) { return (variant ?? root.variant) === "m3" }
-    function zones(variant) { return root._m3(variant) ? root.m3Zones : root.classicZones }
-    function zoneLabel(zone, variant) { return root._m3(variant) ? root.m3ZoneLabel(zone) : root.classicZoneLabel(zone) }
-    function ids(zone, variant) { return root._m3(variant) ? root.m3Ids(zone) : root.classicIds(zone) }
-    function catalogueIds(variant) { return root._m3(variant) ? root.m3Widgets.map(w => w.id) : root.classicKnownIds }
-    function multipleAllowed(id, variant) { return root._m3(variant) ? root.m3Multiple.includes(id) : id === "spacer" }
+    // ─── Reading (variant arg kept for caller compat) ───────────────────
+    function zones(variant) { return root.classicZones }
+    function zoneLabel(zone, variant) { return root.classicZoneLabel(zone) }
+    function ids(zone, variant) { return root.classicIds(zone) }
+    function catalogueIds(variant) { return root.classicKnownIds }
+    function multipleAllowed(id, variant) { return id === "spacer" }
     function info(id, variant) {
-        if (root._m3(variant)) {
-            const w = root.m3Widgets.find(widget => widget.id === id)
-            return { name: w?.name ?? id, icon: w?.icon ?? "widgets", description: w?.description ?? "" }
-        }
         return { name: root.classicLabel(id), icon: root.classicIcon(id), description: "" }
     }
     function placed(variant) {
@@ -144,24 +103,13 @@ Singleton {
     // next: { zone: ids } for the zones that changed.
     function _commit(next, variant) {
         const u = {}
-        if (root._m3(variant)) {
-            // A manual change makes the layout custom and mirrors it, as the Settings editor does.
-            u["material.bar.m3.layoutMode"] = "custom"
-            u["material.bar.m3.customLayoutSaved"] = true
-            for (const z of root.m3Zones) {
-                const list = next[z] ?? root.m3Ids(z)
-                u["material.bar.m3.layouts." + z + "Layout"] = list
-                u["material.bar.m3.customLayouts." + z + "Layout"] = list
-            }
-        } else {
-            if (!root.classicMigrated) {
-                for (const z of root.classicZones)
-                    u["material.bar.layout." + z] = Array.from(root.classicDefaults[z])
-                u["material.bar.layout.migrated"] = true
-            }
-            for (const z of Object.keys(next))
-                u["material.bar.layout." + z] = next[z]
+        if (!root.classicMigrated) {
+            for (const z of root.classicZones)
+                u["material.bar.layout." + z] = Array.from(root.classicDefaults[z])
+            u["material.bar.layout.migrated"] = true
         }
+        for (const z of Object.keys(next))
+            u["material.bar.layout." + z] = next[z]
         Config.setNestedValues(u)
     }
     function resetClassic() {

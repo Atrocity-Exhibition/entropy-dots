@@ -63,7 +63,11 @@ IrisPosterCard 1.0 IrisPosterCard.qml
 IrisBatteryMark 1.0 IrisBatteryMark.qml
 IrisSquircle 1.0 IrisSquircle.qml
 IrisSkin 1.0 IrisSkin.qml
-IrisDesignProof 1.0 IrisDesignProof.qml
+singleton IrisFaceData 1.0 IrisFaceData.qml
+FaceAvatar 1.0 FaceAvatar.qml
+IrisAfterglowWallpaper 1.0 IrisAfterglowWallpaper.qml
+IrisLeakWallpaper 1.0 IrisLeakWallpaper.qml
+singleton IrisBarZones 1.0 IrisBarZones.qml
 IrisBodyShadow 1.0 IrisBodyShadow.qml
 IrisBodyLight 1.0 IrisBodyLight.qml
 IrisPrismHaze 1.0 IrisPrismHaze.qml
