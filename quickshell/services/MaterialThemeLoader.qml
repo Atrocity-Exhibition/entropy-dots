@@ -351,6 +351,7 @@ Singleton {
     Connections {
         target: Config.options?.appearance ?? null
         function onColorInvertChanged() {
+            if (!root.isAutoTheme) return
             root._log("[MaterialThemeLoader] colorInvert changed, regenerating from wallpaper")
             colorInvertProc.running = true
         }
