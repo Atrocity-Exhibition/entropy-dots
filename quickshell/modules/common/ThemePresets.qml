@@ -4421,6 +4421,11 @@ Singleton {
         m3.m3successContainer = s.m3successContainer;
         m3.m3onSuccessContainer = s.m3onSuccessContainer;
 
+        // Keep the saved mode in sync with the preset: Auto returns to what was last seen.
+        if (Config.ready && typeof s.darkmode === "boolean"
+            && (Config.options?.appearance?.customTheme?.darkmode ?? true) !== s.darkmode)
+            Config.setNestedValue("appearance.customTheme.darkmode", s.darkmode)
+
         if (!skipColorsJson) {
             generateColorsJson(c, id, applyExternal);
         } else if (applyExternal) {

@@ -720,7 +720,7 @@ ContentPage {
                 Timer {
                     id: colorRegenTimer
                     interval: 1000
-                    onTriggered: Quickshell.execDetached([...Directories.wallpaperSwitchCommand, "--noswitch"])
+                    onTriggered: if (ThemeService.isAutoTheme) Quickshell.execDetached([...Directories.wallpaperSwitchCommand, "--noswitch"])
                 }
 
                 // Visual monitor layout
